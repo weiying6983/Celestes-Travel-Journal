@@ -1,0 +1,13 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local machine files
+.DS_Store
+Thumbs.db
+
+# Dependencies and generated output
+node_modules/

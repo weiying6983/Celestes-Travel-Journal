@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8ecde" />
+    <meta name="description" content="A little scrapbook for Celeste's travel journal." />
+    <title>Celeste's Travel Journal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Preahvihear&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=20261218-90" />
+  </head>
+  <body>
+    <main class="guestbook" aria-live="polite">
+      <section class="screen welcome-screen is-current" id="screen-welcome" aria-labelledby="welcome-title">
+        <div class="welcome-content">
+          <h1 class="welcome-title" id="welcome-title">welcome to <span>celeste’s</span> travel journal</h1>
+
+          <article class="scrapbook-spread welcome-spread" aria-label="A preview of two scrapbook pages">
+            <svg class="book-cover-sketch" viewBox="0 0 1000 730" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M 10 10 C 182 6, 344 12, 503 8 S 818 11, 990 7 Q 998 7, 997 17 C 994 172, 1001 335, 996 496 S 1000 657, 992 716 Q 992 724, 982 723 C 817 720, 651 729, 496 723 S 175 730, 12 721 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" />
+            </svg>
+            <span class="book-page-edges" aria-hidden="true"></span>
+            <div class="book-grid-layer" aria-hidden="true"></div>
+            <div class="transition-next-note" aria-hidden="true">
+              <div class="tiny-note photo-instructions">
+                <p>leave some pics! (or not)</p>
+                <p>Tap the camera to add photos. Drag to arrange them. Pull the bottom corner to resize, the top-right to rotate, and tap × at the top-left to delete.</p>
+              </div>
+            </div>
+            <div class="spread-page photo-preview-page">
+              <div class="welcome-photo-frame">
+                <img class="welcome-photo" src="assets/welcome-photo.jpg" alt="Celeste sitting on a road in the hills" />
+                <svg class="photo-frame-sketch" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path d="M 10 10 C 188 6, 384 12, 503 8 S 810 11, 991 9 C 996 206, 989 372, 994 502 S 992 820, 991 990 C 810 994, 640 988, 498 993 S 180 990, 9 993 C 5 786, 11 604, 7 408 S 10 160, 10 10 Z" />
+                </svg>
+              </div>
+            </div>
+            <div class="spread-page note-preview-page">
+              <div class="turning-page-face turning-page-front">
+                <div class="tiny-note">
+                  <p>Hi there!</p>
+                  <p>We met on the road. Add a stamp and a few words so I can look back on this trip, and on you.</p>
+                  <p>♡ Celeste</p>
+                </div>
+                <div class="preview-stamps" aria-label="Christchurch and Mt Hutt stamps">
+                  <img class="stamp-tint" src="assets/stamps/christchurch-dark-red.png" alt="Christchurch, Canterbury stamp" />
+                  <img class="stamp-tint" src="assets/stamps/mt-hutt-dark-green.png" alt="Mt Hutt, Canterbury stamp" />
+                </div>
+              </div>
+              <div class="turning-page-face turning-page-back" aria-hidden="true">
+                <div class="turning-page-mobile-instructions">
+                  <p class="photo-mobile-title">leave some pics!</p>
+                  <span class="turning-page-camera-space">
+                    <svg class="camera-icon page-back-camera" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                      <path d="M 8 12.5 Q 8 11 10 11 H 16.2 L 19.4 6.7 Q 20.3 5.3 22 5.3 H 28.2 Q 30 5.4 31 6.8 L 34.4 11 H 38 Q 41.5 11 41.5 14.5 V 31.8 Q 41.5 35 38.2 35 H 8.5 Q 5 35 5 31.7 V 16 Q 5 12.7 8 12.5 Z" />
+                      <path d="M 29.5 23.2 C 29.3 27.2 26.4 30.1 22.8 29.8 C 18.9 29.7 16.1 26.8 16.5 22.6 C 16.8 18.8 19.4 16.3 23.1 16.5 C 26.9 16.7 29.5 19.3 29.5 23.2 Z" />
+                      <path d="M 35.8 16.3 H 37.6" />
+                    </svg>
+                  </span>
+                  <p class="photo-mobile-copy">Tap the camera to add photos. Drag to arrange them. Pull the bottom corner to resize, the top-right to rotate, and tap × at the top-left to delete.</p>
+                </div>
+              </div>
+            </div>
+            <span class="book-gutter" aria-hidden="true">
+              <svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false">
+                <path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" />
+              </svg>
+            </span>
+          </article>
+
+          <button class="sketch-button welcome-start" type="button" data-go="photos">
+            <span>start</span>
+            <svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen editor-screen" id="screen-photos" aria-labelledby="photos-title" hidden>
+        <div class="photo-content">
+        <div class="welcome-title welcome-transition-title" aria-hidden="true">welcome to <span>celeste’s</span> travel journal</div>
+        <div class="progress" aria-label="Step 1 of 3">
+          <span class="progress-dot is-filled" aria-hidden="true"></span><span class="progress-line" aria-hidden="true"></span>
+          <span class="progress-dot" aria-hidden="true"></span><span class="progress-line" aria-hidden="true"></span>
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span class="sr-only">Step 1 of 3: photos</span>
+        </div>
+
+        <div class="photo-book-slot">
+        <article class="scrapbook-spread photo-book" aria-label="Open photo guestbook">
+          <svg class="book-cover-sketch photo-cover-mobile" viewBox="0 0 800 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M 10 10 C 180 6, 390 12, 790 8 Q 798 8, 797 18 C 801 210, 794 400, 799 600 S 796 830, 792 986 Q 792 996, 782 994 C 560 998, 360 990, 12 994 Q 4 994, 5 984 C 2 760, 9 520, 5 260 S 5 20, 10 10 Z" />
+          </svg>
+          <svg class="book-cover-sketch photo-cover-desktop" viewBox="0 0 1000 730" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M 10 10 C 182 6, 344 12, 503 8 S 818 11, 990 7 Q 998 7, 997 17 C 994 172, 1001 335, 996 496 S 1000 657, 992 716 Q 992 724, 982 723 C 817 720, 651 729, 496 723 S 175 730, 12 721 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" />
+          </svg>
+          <span class="book-page-edges" aria-hidden="true"></span>
+          <div class="book-grid-layer" aria-hidden="true"></div>
+          <div class="spread-page photo-preview-page reverse-welcome-photo" aria-hidden="true">
+            <div class="welcome-photo-frame">
+              <img class="welcome-photo" src="assets/welcome-photo.jpg" alt="" />
+              <svg class="photo-frame-sketch" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">
+                <path d="M 10 10 C 188 6, 384 12, 503 8 S 810 11, 991 9 C 996 206, 989 372, 994 502 S 992 820, 991 990 C 810 994, 640 988, 498 993 S 180 990, 9 993 C 5 786, 11 604, 7 408 S 10 160, 10 10 Z" />
+              </svg>
+            </div>
+          </div>
+          <div class="spread-page photo-preview-page photo-entry-page">
+            <div class="photo-page-face photo-page-front">
+              <h1 class="sr-only" id="photos-title">Add and arrange your photos</h1>
+              <div class="photo-canvas" id="photo-canvas" aria-describedby="photo-help">
+                <div class="photo-mobile-instructions">
+                  <p class="photo-mobile-title">leave some pics!</p>
+                  <button class="photo-add-button" id="photo-add-button" type="button" aria-label="Add photos">
+                    <svg class="camera-icon" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M 8 12.5 Q 8 11 10 11 H 16.2 L 19.4 6.7 Q 20.3 5.3 22 5.3 H 28.2 Q 30 5.4 31 6.8 L 34.4 11 H 38 Q 41.5 11 41.5 14.5 V 31.8 Q 41.5 35 38.2 35 H 8.5 Q 5 35 5 31.7 V 16 Q 5 12.7 8 12.5 Z" />
+                      <path d="M 29.5 23.2 C 29.3 27.2 26.4 30.1 22.8 29.8 C 18.9 29.7 16.1 26.8 16.5 22.6 C 16.8 18.8 19.4 16.3 23.1 16.5 C 26.9 16.7 29.5 19.3 29.5 23.2 Z" />
+                      <path d="M 35.8 16.3 H 37.6" />
+                    </svg>
+                  </button>
+                  <p class="photo-mobile-copy">Tap the camera to add photos. Drag to arrange them. Pull the bottom corner to resize, the top-right to rotate, and tap × at the top-left to delete.</p>
+                </div>
+                <div class="photo-layer" id="photo-layer" aria-label="Your photos"></div>
+              </div>
+            </div>
+            <div class="photo-page-face photo-page-back" aria-hidden="true">
+              <div class="tiny-note">
+                <p>Hi there!</p>
+                <p>We met on the road. Add a stamp and a few words so I can look back on this trip, and on you.</p>
+                <p>♡ Celeste</p>
+              </div>
+              <div class="preview-stamps" aria-hidden="true">
+                <img class="stamp-tint" src="assets/stamps/christchurch-dark-red.png" alt="" />
+                <img class="stamp-tint" src="assets/stamps/mt-hutt-dark-green.png" alt="" />
+              </div>
+            </div>
+          </div>
+            <div class="spread-page note-preview-page photo-book-note-page">
+              <div class="photo-note-page-face photo-note-page-front">
+                <div class="tiny-note photo-instructions">
+                  <p>leave some pics! (or not)</p>
+                  <p>Tap the camera to add photos. Drag to arrange them. Pull the bottom corner to resize, the top-right to rotate, and tap × at the top-left to delete.</p>
+                </div>
+              </div>
+              <div class="photo-note-page-face photo-note-page-back" aria-hidden="true">
+                <p class="notes-turn-title">write a note to Celeste</p>
+              </div>
+            <div class="mobile-notes-page-content" id="mobile-notes-page-content" aria-label="Write a note and add stamps"></div>
+            </div>
+          <span class="book-gutter" aria-hidden="true">
+            <svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false">
+              <path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" />
+            </svg>
+          </span>
+        </article>
+        </div>
+
+        <input class="sr-only" id="photo-upload" type="file" accept="image/*" multiple aria-label="Choose photos to add to the page" />
+        <p class="sr-only" id="photo-help">Drag photos to arrange them. Drag the bottom-right corner to resize and the top-right corner to rotate. Use the × button at the top-left to remove a photo. Use the arrow keys to move a selected photo, R to rotate, and Delete to remove it.</p>
+        <p class="sr-only" id="photo-status" aria-live="polite"></p>
+        <nav class="step-actions" aria-label="Page navigation">
+          <button class="sketch-button" type="button" data-go="welcome"><span>back</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" /></svg></button>
+          <button class="sketch-button" type="button" data-go="notes"><span>next</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" /></svg></button>
+        </nav>
+        </div>
+      </section>
+
+      <section class="screen editor-screen notes-screen" id="screen-notes" aria-labelledby="notes-title" hidden>
+        <div class="notes-content">
+          <div class="progress" aria-label="Step 2 of 3">
+            <span class="progress-dot is-filled" aria-hidden="true"></span><span class="progress-line is-filled" aria-hidden="true"></span>
+            <span class="progress-dot is-filled" aria-hidden="true"></span><span class="progress-line" aria-hidden="true"></span>
+            <span class="progress-dot" aria-hidden="true"></span>
+            <span class="sr-only">Step 2 of 3: notes and stamps</span>
+          </div>
+
+          <article class="scrapbook-spread notes-book" aria-label="Open notebook page for a note and stamps">
+            <svg class="book-cover-sketch notes-cover-mobile" viewBox="0 0 800 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M 10 10 C 180 6, 390 12, 790 8 Q 798 8, 797 18 C 801 210, 794 400, 799 600 S 796 830, 792 986 Q 792 996, 782 994 C 560 998, 360 990, 12 994 Q 4 994, 5 984 C 2 760, 9 520, 5 260 S 5 20, 10 10 Z" />
+            </svg>
+            <svg class="book-cover-sketch notes-cover-desktop" viewBox="0 0 1000 730" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M 10 10 C 182 6, 344 12, 503 8 S 818 11, 990 7 Q 998 7, 997 17 C 994 172, 1001 335, 996 496 S 1000 657, 992 716 Q 992 724, 982 723 C 817 720, 651 729, 496 723 S 175 730, 12 721 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" />
+            </svg>
+            <span class="book-page-edges" aria-hidden="true"></span>
+            <div class="book-grid-layer" aria-hidden="true"></div>
+            <div class="spread-page notes-stamps-page" id="mobile-stamp-toolbox" aria-label="Ink colours and destination stamps">
+              <div class="mobile-stamp-drawer-panel">
+                <div class="mobile-stamp-drawer-grip" aria-hidden="true"><span></span></div>
+                <div class="mobile-stamp-drawer-heading">
+                  <h2 class="notes-stamps-title">choose an ink + stamp</h2>
+                  <button class="mobile-stamp-close mobile-stamp-ui" type="button" aria-label="Close stamp toolbox">×</button>
+                </div>
+                <div class="decoration-shelf" aria-label="Ink colours and destination stamps">
+                  <div class="ink-swatches" role="group" aria-label="Ink colour">
+                    <button class="crayon-swatch selected" style="--ink:#171615" aria-label="Black ink" aria-pressed="true" type="button"></button>
+                    <button class="crayon-swatch" style="--ink:#a44b4b" aria-label="Red ink" aria-pressed="false" type="button"></button>
+                    <button class="crayon-swatch" style="--ink:#365a77" aria-label="Blue ink" aria-pressed="false" type="button"></button>
+                    <button class="crayon-swatch" style="--ink:#38614f" aria-label="Green ink" aria-pressed="false" type="button"></button>
+                  </div>
+                  <div class="stamp-shelf" role="group" aria-label="Choose a destination stamp">
+                    <button class="stamp-choice" type="button" data-stamp-name="christchurch" aria-label="Christchurch, Canterbury stamp" aria-pressed="false">
+                      <img class="stamp-tint" src="assets/stamps/christchurch-black.png" alt="" />
+                    </button>
+                    <button class="stamp-choice" type="button" data-stamp-name="queenstown" aria-label="Queenstown, Otago stamp" aria-pressed="false">
+                      <img class="stamp-tint" src="assets/stamps/queenstown-black.png" alt="" />
+                    </button>
+                    <button class="stamp-choice" type="button" data-stamp-name="methven" aria-label="Methven, Canterbury stamp" aria-pressed="false">
+                      <img class="stamp-tint" src="assets/stamps/methven-black.png" alt="" />
+                    </button>
+                    <button class="stamp-choice" type="button" data-stamp-name="mt-hutt" aria-label="Mt Hutt, Canterbury stamp" aria-pressed="false">
+                      <img class="stamp-tint" src="assets/stamps/mt-hutt-black.png" alt="" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="spread-page notes-writing-page">
+              <div class="notes-writing-inner">
+                <h1 class="sr-only" id="notes-title">Write a note to Celeste</h1>
+                <label class="notes-message-field" for="note-message">
+                  <span class="sr-only">Your note to Celeste</span>
+                  <textarea id="note-message" name="note-message" maxlength="650" placeholder="write your note to Celeste here..."></textarea>
+                </label>
+              </div>
+              <button class="mobile-stamp-open mobile-stamp-ui" type="button" aria-haspopup="dialog" aria-controls="mobile-stamp-toolbox">+ Add stamp</button>
+              <button class="mobile-note-keyboard-done" type="button">Done typing</button>
+              <div class="mobile-stamp-placement mobile-stamp-ui" id="mobile-stamp-placement" role="status" aria-live="polite" hidden>
+                <p class="mobile-stamp-placement-copy" id="mobile-stamp-placement-copy"></p>
+                <div class="mobile-stamp-placement-actions">
+                  <button type="button" data-stamp-action="add">Add another</button>
+                  <button type="button" data-stamp-action="change">Change stamp</button>
+                  <button type="button" data-stamp-action="cancel">Cancel</button>
+                  <button type="button" data-stamp-action="done">Done</button>
+                </div>
+              </div>
+              <div class="note-stamp-layer" id="note-stamp-layer" aria-label="Placed stamps"></div>
+            </div>
+            <span class="book-gutter" aria-hidden="true">
+              <svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false">
+                <path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" />
+              </svg>
+            </span>
+          </article>
+
+          <nav class="step-actions" aria-label="Page navigation">
+            <button class="sketch-button" type="button" data-go="photos"><span>back</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" /></svg></button>
+            <button class="sketch-button" type="button" data-go="review"><span>next</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" /></svg></button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="screen review-screen" id="screen-review" aria-labelledby="review-title" hidden>
+        <div class="review-content">
+        <div class="progress" aria-label="Step 3 of 3">
+          <span class="progress-dot is-filled" aria-hidden="true"></span><span class="progress-line is-filled" aria-hidden="true"></span>
+          <span class="progress-dot is-filled" aria-hidden="true"></span><span class="progress-line is-filled" aria-hidden="true"></span>
+          <span class="progress-dot is-filled" aria-hidden="true"></span>
+          <span class="sr-only">Step 3 of 3: review</span>
+        </div>
+
+        <h1 class="sr-only" id="review-title">Review your completed guestbook pages</h1>
+
+        <div class="review-book-slot">
+        <article class="scrapbook-spread review-spread" aria-label="Preview of your two scrapbook pages">
+          <svg class="book-cover-sketch review-cover-mobile" viewBox="0 0 800 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 10 10 C 180 6, 390 12, 790 8 Q 798 8, 797 18 C 801 210, 794 400, 799 600 S 796 830, 792 986 Q 792 996, 782 994 C 560 998, 360 990, 12 994 Q 4 994, 5 984 C 2 760, 9 520, 5 260 S 5 20, 10 10 Z" /></svg>
+          <svg class="book-cover-sketch review-cover-desktop" viewBox="0 0 1000 730" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 10 10 C 182 6, 344 12, 503 8 S 818 11, 990 7 Q 998 7, 997 17 C 994 172, 1001 335, 996 496 S 1000 657, 992 716 Q 992 724, 982 723 C 817 720, 651 729, 496 723 S 175 730, 12 721 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" /></svg>
+          <span class="book-page-edges" aria-hidden="true"></span>
+          <div class="book-grid-layer" aria-hidden="true"></div>
+          <div class="spread-page photo-preview-page review-photo-page">
+            <div class="empty-photo-window" aria-label="Your photos will appear here">
+              <div class="review-photo-canvas" id="review-photo-canvas"></div>
+            </div>
+          </div>
+          <div class="spread-page note-preview-page review-note-page">
+            <div class="review-copy">
+              <p id="review-note-body">Hope you are doing well. Add a note and a stamp to remember where we met and the little things along the way.</p>
+            </div>
+            <div class="review-stamp-layer" id="review-stamp-layer" aria-hidden="true"></div>
+          </div>
+          <span class="book-gutter" aria-hidden="true"><svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false"><path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" /></svg></span>
+        </article>
+        <p class="review-thank-you">thanks! remember to leave your name so Celeste knows who you are :)</p>
+        </div>
+
+        <nav class="step-actions review-actions" aria-label="Page navigation">
+          <button class="sketch-button" type="button" data-go="notes"><span>back</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" /></svg></button>
+          <button class="sketch-button" type="button" id="finish-button"><span>finish</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z" /></svg></button>
+        </nav>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js?v=20261218-42" defer></script>
+  </body>
+</html>
