@@ -32,6 +32,7 @@ function placeNotesPageForMobile(mobileBookMode) {
 
 function showScreen(name, { push = false, focus = true } = {}) {
   const target = screens.includes(name) ? name : "welcome";
+  if (target === "review") reviewNoteBody.value = noteMessage.value;
   const mobile = window.matchMedia("(max-width: 719px)").matches;
   const mobileBookMode = mobile && (target === "photos" || target === "notes");
   const mobilePhotoView = mobileBookMode && target === "photos";
@@ -87,6 +88,7 @@ function showScreen(name, { push = false, focus = true } = {}) {
 }
 
 let pageTurnTimer = null;
+let cancelWelcomeTurn = null;
 
 function turnIntoPhotoStep() {
   const guestbook = document.querySelector(".guestbook");
@@ -158,43 +160,60 @@ function turnBackToWelcome() {
   const photosScreen = document.getElementById("screen-photos");
   const turningPage = document.querySelector("#screen-photos .photo-book > .photo-entry-page");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const desktop = window.matchMedia("(min-width: 720px)").matches;
+  const mobile = window.matchMedia("(max-width: 719px)").matches;
 
-  if (reducedMotion || !desktop || !turningPage) {
+  if (reducedMotion || !turningPage) {
     showScreen("welcome", { push: true, focus: true });
     return;
   }
 
-  welcomeScreen.hidden = false;
-  welcomeScreen.inert = true;
-  welcomeScreen.setAttribute("aria-hidden", "true");
-  photosScreen.inert = true;
-  photosScreen.setAttribute("aria-hidden", "true");
-  guestbook.classList.add("is-turning-to-welcome");
   window.clearTimeout(pageTurnTimer);
-  let turnFinished = false;
-
-  const revealWelcomePage = () => {
-    if (turnFinished) return;
-    turnFinished = true;
+  photosScreen.inert = true;
+  const cleanUp = () => {
     window.clearTimeout(pageTurnTimer);
-    pageTurnTimer = window.setTimeout(() => {
-      guestbook.classList.remove("is-turning-to-welcome");
-      showScreen("welcome", { push: true, focus: true });
-    }, 190);
+    turningPage.removeEventListener("animationend", handlePageTurnEnd);
+    book.removeEventListener("transitionend", handleZoomEnd);
+    guestbook.classList.remove("is-zooming-out-to-welcome", "is-turning-to-welcome");
+    cancelWelcomeTurn = null;
   };
-
+  const book = document.querySelector("#screen-photos .photo-book");
+  const finish = () => {
+    cleanUp();
+    showScreen("welcome", { push: true, focus: true });
+  };
+  const startFlip = () => {
+    window.clearTimeout(pageTurnTimer);
+    book.removeEventListener("transitionend", handleZoomEnd);
+    welcomeScreen.hidden = false;
+    welcomeScreen.inert = true;
+    welcomeScreen.setAttribute("aria-hidden", "true");
+    photosScreen.setAttribute("aria-hidden", "true");
+    guestbook.classList.add("is-turning-to-welcome");
+    turningPage.addEventListener("animationend", handlePageTurnEnd);
+    pageTurnTimer = window.setTimeout(finishFlip, 1300);
+  };
+  const finishFlip = () => {
+    turningPage.removeEventListener("animationend", handlePageTurnEnd);
+    window.clearTimeout(pageTurnTimer);
+    pageTurnTimer = window.setTimeout(finish, 190);
+  };
+  const handleZoomEnd = (event) => {
+    if (event.target === book && event.propertyName === "transform") startFlip();
+  };
   const handlePageTurnEnd = (event) => {
-    if (event.target !== turningPage || event.animationName !== "left-page-turn-back") return;
-    turningPage.removeEventListener("animationend", handlePageTurnEnd);
-    revealWelcomePage();
+    if (event.target === turningPage && ["left-page-turn-back", "left-page-turn-back-mobile"].includes(event.animationName)) finishFlip();
   };
+  cancelWelcomeTurn = cleanUp;
 
-  turningPage.addEventListener("animationend", handlePageTurnEnd);
-  pageTurnTimer = window.setTimeout(() => {
-    turningPage.removeEventListener("animationend", handlePageTurnEnd);
-    revealWelcomePage();
-  }, 1300);
+  if (mobile && book) {
+    // Flush the current zoomed transform before starting the reverse transition.
+    window.getComputedStyle(book).transform;
+    book.addEventListener("transitionend", handleZoomEnd);
+    guestbook.classList.add("is-zooming-out-to-welcome");
+    pageTurnTimer = window.setTimeout(startFlip, 750);
+  } else {
+    startFlip();
+  }
 }
 
 function turnToNotesStep() {
@@ -322,7 +341,7 @@ document.addEventListener("click", (event) => {
     }
   }
   if (button.dataset.go === "welcome" && !document.getElementById("screen-photos").hidden) {
-    if (!document.querySelector(".guestbook").classList.contains("is-turning-to-welcome")) turnBackToWelcome();
+    if (!cancelWelcomeTurn) turnBackToWelcome();
     return;
   }
   if (button.dataset.go === "notes" && !document.getElementById("screen-photos").hidden) {
@@ -337,8 +356,12 @@ document.addEventListener("click", (event) => {
   showScreen(button.dataset.go, { push: true });
 });
 
-window.addEventListener("popstate", () => showScreen(screenNameFromHash(), { focus: false }));
+window.addEventListener("popstate", () => {
+  cancelWelcomeTurn?.();
+  showScreen(screenNameFromHash(), { focus: false });
+});
 window.matchMedia("(max-width: 719px)").addEventListener("change", () => {
+  cancelWelcomeTurn?.();
   if (isMobileViewport()) {
     setMobileStampToolboxOpen(false);
   } else {
@@ -389,12 +412,7 @@ function updateMobileStampPlacement() {
   mobileStampOpenButton.hidden = placing;
   if (!placing) return;
 
-  const stampChoice = document.querySelector(`.stamp-choice[data-stamp-name="${selectedStampName}"]`);
-  const inkChoice = document.querySelector(".crayon-swatch.selected");
-  const stampLabel = stampChoice?.getAttribute("aria-label")?.replace(/\s+stamp$/i, "") || "Destination";
-  const inkLabel = inkChoice?.getAttribute("aria-label").replace(/\s+ink$/i, "") || "Black";
-  const suffix = placedNoteStamps.length ? " Tap the page to place another, or drag a stamp to edit it." : " Tap anywhere on the page to place it.";
-  mobileStampPlacementCopy.textContent = `${stampLabel} · ${inkLabel} ink.${suffix}`;
+  mobileStampPlacementCopy.textContent = "Tap anywhere on the page to place your stamp";
 }
 
 function setMobileStampToolboxOpen(open, { restoreFocus = false } = {}) {
@@ -411,9 +429,7 @@ function setMobileStampToolboxOpen(open, { restoreFocus = false } = {}) {
     mobileStampToolbox.removeAttribute("role");
     mobileStampToolbox.removeAttribute("aria-modal");
     if (restoreFocus) {
-      const focusTarget = selectedStampName
-        ? mobileStampPlacement.querySelector('[data-stamp-action="change"]')
-        : mobileStampOpenButton;
+      const focusTarget = selectedStampName ? mobileStampPlacement : mobileStampOpenButton;
       focusTarget.focus({ preventScroll: true });
     }
   }
@@ -491,10 +507,9 @@ function paintNoteStamp(stamp) {
   stamp.element.style.transform = `translate(-50%, -50%) rotate(${stamp.rotation}deg)`;
   stamp.element.classList.toggle("is-active", activePlacedNoteStamp === stamp.id);
   if (stamp.reviewElement) {
-    const pageWidth = noteStampLayer.clientWidth || 1;
     stamp.reviewElement.style.left = `${stamp.x}%`;
     stamp.reviewElement.style.top = `${stamp.y}%`;
-    stamp.reviewElement.style.width = `${stamp.width / pageWidth * 100}%`;
+    stamp.reviewElement.style.width = `${stamp.width}px`;
     stamp.reviewElement.style.transform = `translate(-50%, -50%) rotate(${stamp.rotation}deg)`;
   }
 }
@@ -548,11 +563,7 @@ function placeNoteStampAt(x, y) {
   activePlacedNoteStamp = id;
   placedNoteStamps.forEach(paintNoteStamp);
   noteStampLayer.querySelector(".note-stamp-cursor-preview")?.remove();
-  if (isMobileViewport()) {
-    updateMobileStampPlacement();
-  } else {
-    clearNoteStampSelection();
-  }
+  clearNoteStampSelection();
   return stamp;
 }
 
@@ -576,11 +587,11 @@ noteWritingPage.addEventListener("pointerleave", () => {
   noteStampLayer.querySelector(".note-stamp-cursor-preview")?.remove();
 });
 noteWritingPage.addEventListener("pointerdown", (event) => {
-  if (!isMobileViewport() || selectedStampName || event.target.closest(".mobile-stamp-ui, .mobile-note-keyboard-done, .placed-note-stamp")) return;
+  if (!isMobileViewport() || selectedStampName || event.target.closest(".mobile-stamp-ui, .placed-note-stamp")) return;
   if (document.activeElement !== noteMessage) noteMessage.focus();
 }, true);
 noteWritingPage.addEventListener("pointerdown", (event) => {
-  if (!isMobileViewport() || !selectedStampName || event.target.closest(".mobile-stamp-ui, .mobile-note-keyboard-done, .placed-note-stamp")) return;
+  if (!isMobileViewport() || !selectedStampName || event.target.closest(".mobile-stamp-ui, .placed-note-stamp")) return;
   event.preventDefault();
   event.stopPropagation();
   const point = pagePoint(event);
@@ -684,22 +695,6 @@ mobileStampDrawerGrip.addEventListener("pointerup", (event) => {
 });
 mobileStampDrawerGrip.addEventListener("pointercancel", () => { mobileStampDrawerTouchY = null; });
 
-mobileStampPlacement.addEventListener("click", (event) => {
-  const action = event.target.closest("[data-stamp-action]")?.dataset.stampAction;
-  if (!action) return;
-  if (action === "add" || action === "change") {
-    setMobileStampToolboxOpen(true);
-  } else if (action === "cancel") {
-    clearNoteStampSelection({ deselectPlaced: true });
-    mobileStampOpenButton.focus({ preventScroll: true });
-  } else if (action === "done") {
-    clearNoteStampSelection({ deselectPlaced: true });
-    noteMessage.focus();
-  }
-});
-
-document.querySelector(".mobile-note-keyboard-done").addEventListener("click", () => noteMessage.blur());
-
 document.querySelectorAll(".stamp-choice").forEach((stamp) => {
   stamp.addEventListener("click", () => {
     if (isMobileViewport() && document.querySelector(".guestbook").classList.contains("is-mobile-notes-page")) {
@@ -716,7 +711,7 @@ document.querySelectorAll(".stamp-choice").forEach((stamp) => {
       noteWritingPage.classList.add("placing-note-stamp");
       setMobileStampToolboxOpen(false);
       updateMobileStampPlacement();
-      mobileStampPlacement.querySelector('[data-stamp-action="done"]').focus({ preventScroll: true });
+      mobileStampPlacement.focus({ preventScroll: true });
       return;
     }
 
@@ -759,7 +754,7 @@ document.addEventListener("keydown", (event) => {
 
 noteMessage.addEventListener("input", () => {
   if (noteMessage.value.length > 650) noteMessage.value = noteMessage.value.slice(0, 650);
-  reviewNoteBody.textContent = noteMessage.value.trim() || "Hope you are doing well. Add a note and a stamp to remember where we met and the little things along the way.";
+  reviewNoteBody.value = noteMessage.value;
 });
 
 const photoCanvas = document.getElementById("photo-canvas");

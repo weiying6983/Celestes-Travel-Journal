@@ -8,6 +8,10 @@
   --red: #91474b;
   --blue: #315776;
   --grid: rgba(83, 79, 72, .075);
+  --note-font-size: 16px;
+  --note-line-height: 1.65;
+  --note-font-family: "Bradley Hand", "Comic Sans MS", cursive;
+  --review-book-scale: .88;
   font-family: "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif;
   color: var(--ink);
   background: var(--sand);
@@ -660,7 +664,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .placed-photo.is-selected .photo-resize-handle { display: block; }
-.photo-resize-handle::after { position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); content: ""; }
+.photo-resize-handle::after { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); content: ""; }
 .photo-rotate-handle {
   position: absolute;
   top: -9px;
@@ -754,7 +758,7 @@ button { -webkit-tap-highlight-color: transparent; }
   outline: 0;
   background: transparent;
   color: var(--ink);
-  font: 16px/1.65 "Bradley Hand", "Comic Sans MS", cursive;
+  font: var(--note-font-size)/var(--note-line-height) var(--note-font-family);
   resize: none;
 }
 .notes-message-field textarea::placeholder { color: rgba(23, 22, 21, .43); }
@@ -771,7 +775,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .placed-note-stamp.is-active .note-stamp-handle { display: grid; place-items: center; }
 .note-stamp-rotate { top: -11px; right: -11px; }
 .note-stamp-resize { right: -8px; bottom: -8px; width: 17px; height: 17px; cursor: nwse-resize; }
-.note-stamp-resize::after { position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); content: ""; }
+.note-stamp-resize::after { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); content: ""; }
 .note-stamp-delete { position: absolute; top: -9px; left: -9px; display: none; width: 18px; height: 18px; place-items: center; padding: 0; border: 1.3px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; font: 15px/1 sans-serif; touch-action: manipulation; }
 .placed-note-stamp.is-active .note-stamp-delete { display: grid; }
 .note-stamp-delete:hover { color: var(--red); }
@@ -779,7 +783,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .notes-stamps-title { display: none; }
 .mobile-stamp-drawer-panel { display: contents; }
 .mobile-stamp-open, .mobile-stamp-placement, .mobile-stamp-close { display: none; }
-.mobile-note-keyboard-done { display: none; }
 .notes-book .decoration-shelf { width: 100%; margin: 0 auto; }
 .notes-book .stamp-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .notes-book .stamp-choice { min-height: 58px; }
@@ -869,17 +872,26 @@ button { -webkit-tap-highlight-color: transparent; }
 .review-screen { display: flex; flex-direction: column; padding-top: 0; padding-bottom: 0; }
 .review-content { width: 100%; margin-block: auto; }
 .review-screen .progress { height: 27px; justify-content: center; margin: 0 auto 23px; }
-.review-book-slot { position: relative; width: 100%; aspect-ratio: 1.42 / 1; }
+.review-book-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.42 / 1;
+  overflow: clip;
+  overflow-clip-margin: 24px;
+}
+.review-preview-group, .review-book-visual { display: contents; }
 .review-spread {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 88%;
+  left: calc((100% - 100% * var(--review-book-scale)) / 2);
+  width: 100%;
   aspect-ratio: 1.42 / 1;
   border: 1px solid var(--ink);
   background: var(--paper);
   background-image: none;
-  transform: translateX(-50%) rotate(-.2deg);
+  /* Lay out the spread at editor size, then scale everything together. */
+  transform: scale(var(--review-book-scale)) rotate(-.2deg);
+  transform-origin: top left;
 }
 .review-thank-you {
   position: absolute;
@@ -901,16 +913,18 @@ button { -webkit-tap-highlight-color: transparent; }
 .review-photo-page { padding: 0; }
 .empty-photo-window { position: relative; width: 100%; height: 100%; border: 0; }
 .review-photo-canvas { position: absolute; inset: 0; overflow: hidden; }
-.review-photo-canvas .placed-photo { padding: 4px; cursor: default; box-shadow: 1px 3px 7px rgba(37, 30, 23, .2); }
+.review-photo-canvas .placed-photo { cursor: default; }
 .review-empty-camera { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .empty-photo-window.has-photos .review-empty-camera { display: none; }
-.review-note-page { position: relative; padding: 8%; font: 16px/1.65 "Bradley Hand", "Comic Sans MS", cursive; }
-.review-copy p { margin: 0 0 .75em; }
-.review-copy #review-note-body { color: var(--ink); white-space: pre-wrap; }
-.review-copy .tiny-greeting { margin-bottom: 1.3em; font-size: inherit; }
+.review-note-page {
+  position: relative;
+  padding: 8%;
+  font: var(--note-font-size)/var(--note-line-height) var(--note-font-family);
+}
+.review-copy textarea:focus-visible { outline: 0; }
 .review-stamp { position: absolute; right: 9%; bottom: 5%; width: 26%; height: 32%; object-fit: contain; }
 .review-stamp-layer { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
-.review-placed-stamp { position: absolute; max-width: 70%; height: auto; }
+.review-placed-stamp { position: absolute; max-width: 72%; height: auto; }
 
 .review-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 32px 3% 0; }
 .journal-field { display: flex; flex-direction: column; gap: 7px; font-size: 14px; }
@@ -1214,6 +1228,62 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 719px) {
+  .guestbook { --mobile-stepper-gap: 38px; }
+
+  #screen-photos .progress,
+  #screen-notes .progress,
+  #screen-review .progress,
+  .guestbook.is-mobile-book-mode #screen-notes .notes-content .progress {
+    margin-block-end: var(--mobile-stepper-gap);
+  }
+
+  /* Reserve the same book area as the single-leaf editor. This keeps the
+     stepper and navigation in place while the full spread is zoomed out. */
+  .review-book-slot {
+    aspect-ratio: .71 / 1;
+  }
+
+  .review-preview-group {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding-top: calc(48px - var(--mobile-stepper-gap));
+  }
+
+  .review-book-visual {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(100% * var(--review-book-scale));
+    aspect-ratio: 1.42 / 1;
+  }
+
+  /* Each editor leaf fills the mobile viewport. The full spread is twice
+     the slot width before scaling, so text wraps exactly as it did there. */
+  .review-spread {
+    top: 0;
+    left: 0;
+    width: calc(200% / var(--review-book-scale));
+    transform: scale(calc(var(--review-book-scale) * .5)) rotate(-.2deg);
+  }
+  .review-thank-you {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    padding-inline: 8px;
+    transform: none;
+  }
+  .review-note-page { padding: 9%; }
+  .review-photo-canvas .placed-photo {
+    padding: 8px;
+    border-width: 2px;
+    box-shadow: 2px 6px 14px rgba(37, 30, 23, .2);
+  }
   #screen-welcome { padding-inline: max(0px, calc(20px - var(--page-gutter))); }
   #screen-welcome .welcome-start { margin-left: 0; }
 
@@ -1225,13 +1295,13 @@ button { -webkit-tap-highlight-color: transparent; }
     opacity: 0;
     animation: none;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-book-slot {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book-slot {
     position: relative;
     display: block;
     width: 100%;
     aspect-ratio: .71 / 1;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-book {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book {
     position: absolute;
     top: 25%;
     left: 0;
@@ -1242,17 +1312,17 @@ button { -webkit-tap-highlight-color: transparent; }
     transform-origin: calc(0px - var(--page-gutter)) center;
     transition: transform 650ms cubic-bezier(.22, .68, .2, 1);
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-book-note-page,
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .book-gutter { display: block; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-book-note-page { grid-column: 2; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-entry-page { grid-column: 1; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .book-gutter {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book-note-page,
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .book-gutter { display: block; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book-note-page { grid-column: 2; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-entry-page { grid-column: 1; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .book-gutter {
     z-index: 6;
     transform: translateX(-50%) translateZ(10px);
     transition: transform 650ms cubic-bezier(.22, .68, .2, 1);
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-page-front,
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-book-note-page {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-page-front,
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book-note-page {
     transition: box-shadow 650ms cubic-bezier(.22, .68, .2, 1);
   }
   .guestbook.is-mobile-photo-page.is-zooming-to-mobile-photo #screen-photos .book-gutter,
@@ -1267,34 +1337,34 @@ button { -webkit-tap-highlight-color: transparent; }
   .guestbook.is-mobile-photo-page:not(.is-turning-to-photos):not(.is-turning-to-welcome) #screen-photos .photo-book-note-page {
     box-shadow: inset 4px 0 5px -5px rgba(23, 22, 21, .7);
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-book-note-page .photo-instructions { display: none; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-cover-mobile { display: none; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-cover-desktop { display: block; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .book-cover-sketch,
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .book-page-edges { visibility: visible; }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-mobile-instructions {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book-note-page .photo-instructions { display: none; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-cover-mobile { display: none; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-cover-desktop { display: block; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .book-cover-sketch,
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .book-page-edges { visibility: visible; }
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-mobile-instructions {
     inset: 4% 5%;
     gap: 3px;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-mobile-title {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-mobile-title {
     font-size: clamp(8px, 2.5vw, 10px);
     line-height: 1.4;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-mobile-copy {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-mobile-copy {
     font-size: clamp(5.5px, 1.6vw, 6.5px);
     line-height: 1.55;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-mobile-instructions .photo-add-button {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-mobile-instructions .photo-add-button {
     width: 34px;
     height: 31px;
     margin: 1.5px auto;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-mobile-instructions .photo-add-button::after {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-mobile-instructions .photo-add-button::after {
     top: 3px;
     right: 2.5px;
     font-size: 6.5px;
   }
-  .guestbook.is-mobile-photo-page:not(.is-turning-to-welcome) #screen-photos .photo-mobile-instructions .camera-icon {
+  .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-mobile-instructions .camera-icon {
     width: 24px;
     height: 20px;
   }
@@ -1492,7 +1562,7 @@ button { -webkit-tap-highlight-color: transparent; }
     visibility: hidden;
     pointer-events: none;
   }
-  .guestbook.is-mobile-book-mode #screen-notes .notes-content .progress { margin-bottom: 38px; }
+  .guestbook.is-mobile-book-mode #screen-notes .notes-content .progress { margin-bottom: var(--mobile-stepper-gap); }
   .guestbook.is-mobile-book-mode.is-mobile-notes-page #screen-photos .progress,
   .guestbook.is-mobile-book-mode.is-mobile-notes-page #screen-photos .step-actions {
     visibility: hidden;
@@ -1653,35 +1723,8 @@ button { -webkit-tap-highlight-color: transparent; }
     font: 10px/1.35 "Bradley Hand", "Comic Sans MS", cursive;
     pointer-events: none;
   }
-  .mobile-stamp-placement-copy { margin: 0 0 5px; }
-  .mobile-stamp-placement-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-  .mobile-stamp-placement-actions button {
-    min-height: 25px;
-    padding: 3px 6px;
-    border: 1px solid rgba(23, 22, 21, .7);
-    background: var(--paper);
-    font: 9px/1.2 "Preahvihear", sans-serif;
-    cursor: pointer;
-    touch-action: manipulation;
-    pointer-events: auto;
-  }
-  .mobile-stamp-open:focus-visible, .mobile-stamp-close:focus-visible,
-  .mobile-stamp-placement-actions button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .mobile-note-keyboard-done {
-    position: absolute;
-    z-index: 11;
-    top: 4%;
-    right: 5%;
-    display: none;
-    min-height: 28px;
-    padding: 4px 9px;
-    border: 1px solid rgba(23, 22, 21, .75);
-    background: rgba(250, 248, 242, .96);
-    font: 10px/1.2 "Preahvihear", sans-serif;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .mobile-note-keyboard-done:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .mobile-stamp-placement-copy { margin: 0; }
+  .mobile-stamp-open:focus-visible, .mobile-stamp-close:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .mobile-notes-page-content .notes-message-field textarea {
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1697,7 +1740,6 @@ button { -webkit-tap-highlight-color: transparent; }
   .guestbook.is-mobile-note-keyboard-open .mobile-stamp-open,
   .guestbook.is-mobile-note-keyboard-open .mobile-stamp-placement,
   .guestbook.is-mobile-note-keyboard-open #screen-notes .step-actions { display: none; }
-  .guestbook.is-mobile-note-keyboard-open .mobile-note-keyboard-done { display: inline-flex; }
   .guestbook.is-mobile-note-keyboard-open .note-stamp-layer { pointer-events: none; }
   .guestbook.is-mobile-note-keyboard-open .mobile-notes-page-content .notes-message-field {
     margin-bottom: var(--mobile-keyboard-inset, 0px);
@@ -1718,6 +1760,62 @@ button { -webkit-tap-highlight-color: transparent; }
     animation-name: right-page-turn-mobile;
     animation-duration: 590ms;
   }
+
+  /* Return along the same scale and origin used by the forward zoom.
+     Keep the full spread mounted until the zoom has finished. */
+  .guestbook.is-mobile-book-mode.is-mobile-photo-page.is-zooming-out-to-welcome #screen-photos .photo-book {
+    transform: rotate(-.2deg);
+    transform-origin: calc(0px - var(--page-gutter)) center;
+    transition: transform 650ms cubic-bezier(.8, 0, .78, .32);
+  }
+  .guestbook.is-zooming-out-to-welcome #screen-photos .progress,
+  .guestbook.is-zooming-out-to-welcome #screen-photos .step-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .guestbook.is-mobile-book-mode.is-zooming-out-to-welcome #screen-photos .photo-book > .book-gutter {
+    transform: translateX(-50%) translateZ(10px);
+    transition: transform 650ms cubic-bezier(.8, 0, .78, .32);
+  }
+  .guestbook.is-mobile-book-mode.is-mobile-photo-page.is-zooming-out-to-welcome #screen-photos .photo-page-front {
+    box-shadow: inset -8px 0 10px -10px rgba(23, 22, 21, .7);
+  }
+  .guestbook.is-mobile-book-mode.is-mobile-photo-page.is-zooming-out-to-welcome #screen-photos .photo-book-note-page {
+    box-shadow: inset 8px 0 10px -10px rgba(23, 22, 21, .7);
+  }
+  /* Keep the photo book in its original slot while the reverse leaf turns. */
+  .guestbook.is-mobile-book-mode.is-turning-to-welcome #screen-photos {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0 auto;
+  }
+  .guestbook.is-turning-to-welcome #screen-photos .photo-book > .photo-entry-page {
+    animation-name: left-page-turn-back-mobile;
+    animation-duration: 590ms;
+    animation-timing-function: cubic-bezier(.8, 0, .58, .96);
+  }
+  .guestbook.is-turning-to-welcome #screen-photos .welcome-transition-title { display: none; }
+  .guestbook.is-turning-to-welcome #screen-welcome .welcome-spread { visibility: hidden; }
+  .guestbook.is-turning-to-welcome #screen-welcome .welcome-title,
+  .guestbook.is-turning-to-welcome #screen-welcome .welcome-start {
+    animation: welcome-controls-return 440ms ease-out 180ms both;
+  }
+}
+
+@keyframes welcome-controls-return { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes left-page-turn-back-mobile {
+  0% { transform: rotateY(0); box-shadow: inset -8px 0 10px -10px rgba(23, 22, 21, .7); }
+  32% { transform: rotateY(54deg); box-shadow: -6px 0 9px -8px rgba(23, 22, 21, .18); }
+  48% { transform: rotateY(86deg); box-shadow: -7px 0 11px -8px rgba(23, 22, 21, .2); }
+  62% { transform: rotateY(112deg); box-shadow: -6px 0 9px -8px rgba(23, 22, 21, .18); }
+  100% { transform: rotateY(180deg); box-shadow: inset -8px 0 10px -10px rgba(23, 22, 21, .7); }
+}
+
+@media (min-width: 620px) and (max-width: 719px) {
+  .guestbook { --mobile-stepper-gap: 46px; }
 }
 
 @media (max-width: 380px) {
@@ -1732,4 +1830,25 @@ button { -webkit-tap-highlight-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* Keep the stepper and navigation aligned near the cover's left edge. */
+#screen-photos .progress,
+#screen-notes .progress,
+#screen-review .progress {
+  justify-content: flex-start;
+  margin-inline-start: -6px;
+  margin-inline-end: 0;
+}
+
+#screen-photos .step-actions,
+#screen-notes .step-actions,
+#screen-review .step-actions {
+  margin-inline-start: -6px;
+}
+
+/* The review cover sits inside a centered, narrower book slot. */
+#screen-review .progress,
+#screen-review .step-actions {
+  margin-inline-start: calc(6% - 6px);
 }

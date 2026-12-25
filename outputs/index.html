@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Preahvihear&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261218-90" />
+    <link rel="stylesheet" href="styles.css?v=20261225-105" />
   </head>
   <body>
     <main class="guestbook" aria-live="polite">
@@ -225,15 +225,8 @@
                 </label>
               </div>
               <button class="mobile-stamp-open mobile-stamp-ui" type="button" aria-haspopup="dialog" aria-controls="mobile-stamp-toolbox">+ Add stamp</button>
-              <button class="mobile-note-keyboard-done" type="button">Done typing</button>
-              <div class="mobile-stamp-placement mobile-stamp-ui" id="mobile-stamp-placement" role="status" aria-live="polite" hidden>
-                <p class="mobile-stamp-placement-copy" id="mobile-stamp-placement-copy"></p>
-                <div class="mobile-stamp-placement-actions">
-                  <button type="button" data-stamp-action="add">Add another</button>
-                  <button type="button" data-stamp-action="change">Change stamp</button>
-                  <button type="button" data-stamp-action="cancel">Cancel</button>
-                  <button type="button" data-stamp-action="done">Done</button>
-                </div>
+              <div class="mobile-stamp-placement mobile-stamp-ui" id="mobile-stamp-placement" role="status" aria-live="polite" tabindex="-1" hidden>
+                <p class="mobile-stamp-placement-copy" id="mobile-stamp-placement-copy">Tap anywhere on the page to place your stamp</p>
               </div>
               <div class="note-stamp-layer" id="note-stamp-layer" aria-label="Placed stamps"></div>
             </div>
@@ -263,6 +256,8 @@
         <h1 class="sr-only" id="review-title">Review your completed guestbook pages</h1>
 
         <div class="review-book-slot">
+        <div class="review-preview-group">
+        <div class="review-book-visual">
         <article class="scrapbook-spread review-spread" aria-label="Preview of your two scrapbook pages">
           <svg class="book-cover-sketch review-cover-mobile" viewBox="0 0 800 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 10 10 C 180 6, 390 12, 790 8 Q 798 8, 797 18 C 801 210, 794 400, 799 600 S 796 830, 792 986 Q 792 996, 782 994 C 560 998, 360 990, 12 994 Q 4 994, 5 984 C 2 760, 9 520, 5 260 S 5 20, 10 10 Z" /></svg>
           <svg class="book-cover-sketch review-cover-desktop" viewBox="0 0 1000 730" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 10 10 C 182 6, 344 12, 503 8 S 818 11, 990 7 Q 998 7, 997 17 C 994 172, 1001 335, 996 496 S 1000 657, 992 716 Q 992 724, 982 723 C 817 720, 651 729, 496 723 S 175 730, 12 721 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" /></svg>
@@ -274,14 +269,18 @@
             </div>
           </div>
           <div class="spread-page note-preview-page review-note-page">
-            <div class="review-copy">
-              <p id="review-note-body">Hope you are doing well. Add a note and a stamp to remember where we met and the little things along the way.</p>
+            <div class="notes-writing-inner review-copy">
+              <div class="notes-message-field">
+                <textarea id="review-note-body" aria-label="Your note to Celeste" readonly tabindex="-1"></textarea>
+              </div>
             </div>
             <div class="review-stamp-layer" id="review-stamp-layer" aria-hidden="true"></div>
           </div>
           <span class="book-gutter" aria-hidden="true"><svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false"><path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" /></svg></span>
         </article>
+        </div>
         <p class="review-thank-you">thanks! remember to leave your name so Celeste knows who you are :)</p>
+        </div>
         </div>
 
         <nav class="step-actions review-actions" aria-label="Page navigation">
@@ -292,6 +291,6 @@
       </section>
     </main>
 
-    <script src="app.js?v=20261218-42" defer></script>
+    <script src="app.js?v=20261225-46" defer></script>
   </body>
 </html>
