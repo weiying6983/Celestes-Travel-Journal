@@ -4,12 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f8ecde" />
+    <meta name="guestbook-submit-endpoint" content="" />
     <meta name="description" content="A little scrapbook for Celeste's travel journal." />
     <title>Celeste's Travel Journal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Preahvihear&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261225-105" />
+    <link rel="stylesheet" href="styles.css?v=20261226-128" />
   </head>
   <body>
     <main class="guestbook" aria-live="polite">
@@ -149,6 +150,7 @@
               </div>
             <div class="mobile-notes-page-content" id="mobile-notes-page-content" aria-label="Write a note and add stamps"></div>
             </div>
+          <div class="mobile-review-content" aria-label="Your completed pages" inert aria-hidden="true"></div>
           <span class="book-gutter" aria-hidden="true">
             <svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false">
               <path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" />
@@ -174,6 +176,11 @@
             <span class="progress-dot is-filled" aria-hidden="true"></span><span class="progress-line" aria-hidden="true"></span>
             <span class="progress-dot" aria-hidden="true"></span>
             <span class="sr-only">Step 2 of 3: notes and stamps</span>
+          </div>
+          <div class="progress desktop-review-progress" aria-hidden="true">
+            <span class="progress-dot is-filled"></span><span class="progress-line is-filled"></span>
+            <span class="progress-dot is-filled"></span><span class="progress-line is-filled"></span>
+            <span class="progress-dot is-filled"></span>
           </div>
 
           <article class="scrapbook-spread notes-book" aria-label="Open notebook page for a note and stamps">
@@ -230,6 +237,13 @@
               </div>
               <div class="note-stamp-layer" id="note-stamp-layer" aria-label="Placed stamps"></div>
             </div>
+            <div class="desktop-review-content" inert aria-hidden="true">
+              <div class="desktop-review-photos"></div>
+              <div class="desktop-review-notes"></div>
+            </div>
+            <h1 class="sr-only" id="desktop-review-title" hidden>Review your completed guestbook pages</h1>
+            <p class="sr-only" id="desktop-review-summary" hidden></p>
+            <p class="desktop-review-thanks">thanks! remember to leave your name so Celeste knows who you are :)</p>
             <span class="book-gutter" aria-hidden="true">
               <svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false">
                 <path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" />
@@ -289,8 +303,33 @@
         </nav>
         </div>
       </section>
+      <section class="screen success-screen" id="screen-success" aria-labelledby="success-title" hidden>
+        <div class="success-content">
+          <div class="success-book-slot">
+          <div class="closed-book">
+            <svg class="closed-cover-art" viewBox="0 0 500 730" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M 10 10 C 150 6, 335 12, 490 7 Q 498 7, 497 17 C 494 172, 501 335, 496 496 S 500 657, 492 716 Q 492 724, 482 723 C 317 720, 151 729, 12 723 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" />
+            </svg>
+            <h1 class="closed-cover-title" id="success-title">Until our paths cross again</h1>
+          </div>
+          </div>
+          <div class="success-message">
+            <p>Thank you for being part of my journey and leaving a little piece of yourself for me to remember.</p>
+          </div>
+        </div>
+      </section>
+      <p class="submission-error" role="alert" hidden></p>
+      <div class="persistent-book-spine" aria-hidden="true">
+        <span class="book-gutter">
+          <svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false">
+            <path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000" />
+          </svg>
+        </span>
+      </div>
     </main>
 
-    <script src="app.js?v=20261225-46" defer></script>
+    <script src="app.js?v=20261226-58" defer></script>
+    <script src="closing-renderer.js?v=2" defer></script>
+    <script src="submission.js?v=7" defer></script>
   </body>
 </html>

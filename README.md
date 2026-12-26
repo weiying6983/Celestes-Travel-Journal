@@ -1,13 +1,13 @@
 # Celeste’s Travel Journal
 
-Stage 1 is a mobile-first visual preview of the four reference screens. It has no build dependencies, so the look and page flow can be reviewed before building the editor. The welcome heading loads Preahvihear from Google Fonts and falls back to a system sans-serif when offline. Open `outputs/index.html` in a browser.
+The journal is a mobile-first scrapbook with photo and stamp editing, handwritten notes, a final preview, and a closing screen. It has no build dependencies. The welcome heading loads Preahvihear from Google Fonts and falls back to a system sans-serif when offline. Open `outputs/index.html` for the standalone version, or use the server described below for shared submissions.
 
-## Stage 1 scope
+## Current experience
 
 - Four linked screens: welcome, photos, notes and stamps, and review.
 - The intro uses the supplied high-resolution portrait and all 16 supplied transparent stamp variants (four destinations in black, dark blue, dark green, and dark red).
 - Step dots, back/next navigation, edit links, and a small amount of review-page interaction.
-- This is a visual prototype. Photo upload, freeform editing, drawing, and saving are not active yet; Finish explains that the contribution is not being saved.
+- Guests can arrange photos and stamps, write a note, preview the spread, and finish with a saved entry.
 
 ## Proposed application structure
 
@@ -38,3 +38,18 @@ Use Supabase Postgres for guestbooks and contributions, private Supabase Storage
 4. Faithful page previews and the contribution submission flow.
 5. Supabase storage, database, admin access, and spam protection.
 6. Cross-device verification after the editing and storage behavior is in place.
+
+## Guestbook submissions
+
+Run `node server.js` (Node.js 18 or newer), then open
+`http://127.0.0.1:3000`. Finish saves the entry to a private JSON file in
+`guestbook-data/`. This folder is excluded from Git and is never served by
+the web server. Set `GUESTBOOK_DATA_DIR`, `PORT`, and `HOST` to override the
+storage location and listening address.
+
+Opening `outputs/index.html` directly, or using a static-only host, saves
+entries in the current browser's IndexedDB instead. The thank-you screen
+labels these entries as saved on the device. They are not sent to Celeste.
+Use the Node server for shared submissions. For public deployment, use HTTPS,
+persistent private storage, authentication for any future entry viewer, and
+appropriate rate limiting and spam protection.

@@ -11,3 +11,4 @@ Thumbs.db
 
 # Dependencies and generated output
 node_modules/
+guestbook-data/

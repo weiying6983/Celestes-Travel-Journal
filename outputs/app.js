@@ -1,14 +1,139 @@
-const screens = ["welcome", "photos", "notes", "review"];
+const screens = ["welcome", "photos", "notes", "review", "success"];
 const screenLabels = {
   welcome: "Welcome",
   photos: "Photos",
   notes: "Notes and stamps",
   review: "Review",
+  success: "Thank you",
 };
+
+let submissionConfirmed = false;
 
 function screenNameFromHash() {
   const name = window.location.hash.slice(1).replace(/^screen-/, "");
+  if (name === "success" && !submissionConfirmed) return "welcome";
   return screens.includes(name) ? name : "welcome";
+}
+
+let desktopReviewPrepared = false;
+let mobileReviewPrepared = false;
+let spineScreen = null;
+
+function prepareMobileReview() {
+  const content = document.querySelector(".mobile-review-content");
+  const pages = [".review-photo-page", ".review-note-page"].map((selector) => {
+    const page = document.querySelector(`#screen-review ${selector}`).cloneNode(true);
+    page.removeAttribute("id");
+    page.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+    return page;
+  });
+  pages[1].querySelector("textarea").value = noteMessage.value;
+  content.replaceChildren(...pages);
+  mobileReviewPrepared = true;
+  return content;
+}
+
+// Fit the shared spread and its cover to the same left edge as the editor
+// controls. The layout slot stays fixed while the book scales as a unit.
+function syncMobileReviewPosition() {
+  if (!window.matchMedia("(max-width: 719px)").matches) return;
+  const guestbook = document.querySelector(".guestbook");
+  const slot = document.querySelector("#screen-photos .photo-book-slot");
+  if (!slot?.getClientRects().length) return;
+  const width = slot.getBoundingClientRect().width;
+  const styles = window.getComputedStyle(guestbook);
+  const controlOffset = parseFloat(styles.getPropertyValue("--mobile-control-offset"));
+  const coverBleed = parseFloat(styles.getPropertyValue("--mobile-cover-bleed"));
+  if (!width || !Number.isFinite(controlOffset) || !Number.isFinite(coverBleed)) return;
+  const scale = Math.min(1, (width - 2 * controlOffset) / (width + 2 * coverBleed));
+  guestbook.style.setProperty("--mobile-review-scale", String(scale));
+
+  // Center the book and its caption together between the fixed controls.
+  // Measure the caption without moving it or changing the shared book slot.
+  const progress = document.querySelector("#screen-review .progress");
+  const actions = document.querySelector("#screen-review .step-actions");
+  const thanks = document.querySelector("#screen-review .review-thank-you");
+  if (!thanks?.getClientRects().length || !progress || !actions) return;
+  const slotBounds = slot.getBoundingClientRect();
+  const availableCenter = (progress.getBoundingClientRect().bottom + actions.getBoundingClientRect().top) / 2;
+  const captionHeight = thanks.getBoundingClientRect().height;
+  const captionGap = parseFloat(styles.getPropertyValue("--mobile-review-caption-gap"));
+  if (!Number.isFinite(captionGap)) return;
+  const offset = availableCenter - (slotBounds.top + slotBounds.height / 2) - (captionGap + captionHeight) / 2;
+  guestbook.style.setProperty("--mobile-review-offset", `${offset}px`);
+}
+
+// The desktop book shares one stationary spine, including during both flips.
+// Keep its geometry tied to the book only when the layout changes.
+function syncBookSpine() {
+  const guestbook = document.querySelector(".guestbook");
+  const spine = guestbook.querySelector(".persistent-book-spine");
+  const desktop = window.matchMedia("(min-width: 720px)").matches;
+  const book = document.querySelector(spineScreen === "welcome"
+    ? "#screen-welcome .welcome-spread"
+    : spineScreen === "photos" ? "#screen-photos .photo-book" : "#screen-notes .notes-book");
+  if (!desktop || !spineScreen || !book || !book.getClientRects().length) {
+    guestbook.classList.remove("has-persistent-spine");
+    return;
+  }
+  const bounds = book.getBoundingClientRect();
+  const root = guestbook.getBoundingClientRect();
+  const size = window.getComputedStyle(book);
+  const width = parseFloat(size.width);
+  const height = parseFloat(size.height);
+  Object.assign(spine.style, {
+    width: `${width}px`,
+    height: `${height}px`,
+    left: `${bounds.left + bounds.width / 2 - root.left - width / 2}px`,
+    top: `${bounds.top + bounds.height / 2 - root.top - height / 2}px`,
+  });
+  guestbook.classList.add("has-persistent-spine");
+}
+
+function prepareDesktopReview() {
+  const content = document.querySelector(".desktop-review-content");
+  const photoPage = content.querySelector(".desktop-review-photos");
+  const notePage = content.querySelector(".desktop-review-notes");
+  const copy = (element) => {
+    const clone = element.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach((child) => child.removeAttribute("id"));
+    return clone;
+  };
+  const note = copy(document.querySelector("#screen-review .review-copy"));
+  note.querySelector("textarea").value = noteMessage.value;
+  photoPage.replaceChildren(copy(document.getElementById("review-photo-canvas")));
+  notePage.replaceChildren(note, copy(document.getElementById("review-stamp-layer")));
+  document.getElementById("desktop-review-summary").textContent =
+    `${photos.length} photos. ${reviewStampLayer.children.length} stamps. ${noteMessage.value}`;
+  desktopReviewPrepared = true;
+  return content;
+}
+
+function setDesktopReviewControls(active) {
+  const notes = document.getElementById("screen-notes");
+  const progress = notes.querySelector(".progress");
+  const dots = progress.querySelectorAll(".progress-dot");
+  const lines = progress.querySelectorAll(".progress-line");
+  dots[2].classList.toggle("is-filled", active);
+  lines[1].classList.toggle("is-filled", active);
+  progress.setAttribute("aria-label", active ? "Step 3 of 3" : "Step 2 of 3");
+  progress.querySelector(".sr-only").textContent = active ? "Step 3 of 3: review" : "Step 2 of 3: notes and stamps";
+  const [back, next] = notes.querySelectorAll(".step-actions button");
+  back.dataset.go = active ? "notes" : "photos";
+  next.querySelector("span").textContent = active ? "finish" : "next";
+  if (active) {
+    delete next.dataset.go;
+    next.dataset.finish = "";
+  } else {
+    delete next.dataset.finish;
+    next.dataset.go = "review";
+  }
+  document.getElementById("desktop-review-title").hidden = !active;
+  document.getElementById("desktop-review-summary").hidden = !active;
+  document.querySelector(".notes-stamps-page").inert = active;
+  document.querySelector(".notes-writing-page").inert = active;
+  notes.setAttribute("aria-labelledby", active ? "desktop-review-title" : "notes-title");
 }
 
 function placeNotesPageForMobile(mobileBookMode) {
@@ -31,17 +156,29 @@ function placeNotesPageForMobile(mobileBookMode) {
 }
 
 function showScreen(name, { push = false, focus = true } = {}) {
-  const target = screens.includes(name) ? name : "welcome";
+  const target = submissionConfirmed ? "success" : screens.includes(name) ? name : "welcome";
   if (target === "review") reviewNoteBody.value = noteMessage.value;
   const mobile = window.matchMedia("(max-width: 719px)").matches;
-  const mobileBookMode = mobile && (target === "photos" || target === "notes");
+  const desktopReview = !mobile && target === "review";
+  const mobileBookMode = mobile && (target === "photos" || target === "notes" || target === "review");
   const mobilePhotoView = mobileBookMode && target === "photos";
   const mobileNotesView = mobileBookMode && target === "notes";
+  const mobileReviewView = mobileBookMode && target === "review";
   const guestbook = document.querySelector(".guestbook");
+  if (desktopReview && !desktopReviewPrepared) prepareDesktopReview();
+  if (!desktopReview) desktopReviewPrepared = false;
+  if (mobileReviewView && !mobileReviewPrepared) prepareMobileReview();
+  if (!mobileReviewView) mobileReviewPrepared = false;
+  guestbook.classList.toggle("is-desktop-review", desktopReview);
+  setDesktopReviewControls(desktopReview);
   placeNotesPageForMobile(mobileBookMode);
   guestbook.classList.toggle("is-mobile-book-mode", mobileBookMode);
   guestbook.classList.toggle("is-mobile-photo-page", mobilePhotoView);
   guestbook.classList.toggle("is-mobile-notes-page", mobileNotesView);
+  guestbook.classList.toggle("is-mobile-review-page", mobileReviewView);
+  const mobileReviewContent = document.querySelector(".mobile-review-content");
+  mobileReviewContent.inert = !mobileReviewView;
+  mobileReviewContent.setAttribute("aria-hidden", String(!mobileReviewView));
   if (mobile && !mobileNotesView) {
     setMobileStampToolboxOpen(false);
     setMobileNoteKeyboardOpen(false);
@@ -50,8 +187,8 @@ function showScreen(name, { push = false, focus = true } = {}) {
   const photoPage = document.querySelector("#screen-photos .photo-entry-page");
   const mobileNotesPage = document.getElementById("mobile-notes-page-content");
   if (photoPage) {
-    photoPage.inert = mobileNotesView;
-    photoPage.toggleAttribute("aria-hidden", mobileNotesView);
+    photoPage.inert = mobileNotesView || mobileReviewView;
+    photoPage.toggleAttribute("aria-hidden", mobileNotesView || mobileReviewView);
   }
   if (mobileNotesPage) {
     mobileNotesPage.inert = !mobileNotesView;
@@ -60,13 +197,18 @@ function showScreen(name, { push = false, focus = true } = {}) {
   for (const screen of screens) {
     const section = document.getElementById(`screen-${screen}`);
     const sharedPhotoScreen = mobileBookMode && screen === "photos";
-    section.hidden = screen !== target && !sharedPhotoScreen;
-    section.inert = screen !== target && !sharedPhotoScreen;
-    if (screen === target || sharedPhotoScreen) section.removeAttribute("aria-hidden");
-    section.classList.toggle("is-current", screen === target || sharedPhotoScreen);
+    const sharedNotesScreen = desktopReview && screen === "notes";
+    const visible = (screen === target && !(desktopReview && screen === "review")) || sharedPhotoScreen || sharedNotesScreen;
+    section.hidden = !visible;
+    section.inert = !visible;
+    if (visible) section.removeAttribute("aria-hidden");
+    section.classList.toggle("is-current", visible);
   }
+  if (mobileReviewView) syncMobileReviewPosition();
+  spineScreen = target;
+  syncBookSpine();
   if (mobileBookMode) {
-    document.getElementById("screen-photos").setAttribute("aria-labelledby", mobileNotesView ? "notes-title" : "photos-title");
+    document.getElementById("screen-photos").setAttribute("aria-labelledby", mobileReviewView ? "review-title" : mobileNotesView ? "notes-title" : "photos-title");
   } else {
     document.getElementById("screen-photos").setAttribute("aria-labelledby", "photos-title");
   }
@@ -77,7 +219,7 @@ function showScreen(name, { push = false, focus = true } = {}) {
   }
 
   if (focus) {
-    const heading = target === "notes" && mobileNotesView
+    const heading = desktopReview ? document.getElementById("desktop-review-title") : target === "notes" && mobileNotesView
       ? document.getElementById("notes-title")
       : document.querySelector(`#screen-${target} h1`);
     if (heading) {
@@ -89,6 +231,8 @@ function showScreen(name, { push = false, focus = true } = {}) {
 
 let pageTurnTimer = null;
 let cancelWelcomeTurn = null;
+let cancelDesktopReviewTransition = null;
+let cancelReverseStepTransition = null;
 
 function turnIntoPhotoStep() {
   const guestbook = document.querySelector(".guestbook");
@@ -118,6 +262,7 @@ function turnIntoPhotoStep() {
     guestbook.classList.add("has-flipped-to-photos");
 
     const completeTransition = (push = false) => {
+      if (mobile) cancelWelcomeTurn = null;
       guestbook.classList.remove("is-zooming-to-mobile-photo");
       guestbook.classList.remove("is-turning-to-photos");
       guestbook.classList.remove("has-flipped-to-photos");
@@ -137,7 +282,7 @@ function turnIntoPhotoStep() {
   };
 
   const handlePageTurnEnd = (event) => {
-    if (event.target !== turningPage || event.animationName !== "right-page-turn") return;
+    if (event.target !== turningPage || !["right-page-turn", "right-page-turn-mobile"].includes(event.animationName)) return;
     turningPage.removeEventListener("animationend", handlePageTurnEnd);
     revealPhotoPage();
   };
@@ -147,6 +292,14 @@ function turnIntoPhotoStep() {
     return;
   }
 
+  if (mobile) {
+    cancelWelcomeTurn = () => {
+      window.clearTimeout(pageTurnTimer);
+      turningPage.removeEventListener("animationend", handlePageTurnEnd);
+      guestbook.classList.remove("is-turning-to-photos", "has-flipped-to-photos", "is-zooming-to-mobile-photo");
+      cancelWelcomeTurn = null;
+    };
+  }
   turningPage.addEventListener("animationend", handlePageTurnEnd);
   pageTurnTimer = window.setTimeout(() => {
     turningPage.removeEventListener("animationend", handlePageTurnEnd);
@@ -229,6 +382,7 @@ function turnToNotesStep() {
   }
 
   if (mobile) {
+    const { signal, cleanUp } = beginReverseStep(["is-panning-to-notes", "has-panned-to-notes"]);
     const sharedNotesPage = document.getElementById("mobile-notes-page-content");
     notesScreen.hidden = false;
     notesScreen.inert = true;
@@ -247,10 +401,13 @@ function turnToNotesStep() {
     guestbook.classList.remove("has-panned-to-notes", "has-panned-to-photos", "is-panning-to-photos");
     guestbook.classList.add("is-mobile-book-mode", "is-panning-to-notes");
     window.clearTimeout(pageTurnTimer);
-    requestAnimationFrame(() => guestbook.classList.add("has-panned-to-notes"));
+    requestAnimationFrame(() => {
+      if (!signal.aborted) guestbook.classList.add("has-panned-to-notes");
+    });
     pageTurnTimer = window.setTimeout(() => {
-      guestbook.classList.remove("is-panning-to-notes", "has-panned-to-notes");
+      if (signal.aborted) return;
       showScreen("notes", { push: true, focus: true });
+      cleanUp();
     }, 660);
     return;
   }
@@ -279,6 +436,13 @@ function turnBackToPhotosStep() {
     return;
   }
 
+  if (!window.matchMedia("(max-width: 719px)").matches) {
+    void reverseDesktopToPhotos();
+    return;
+  }
+
+  const { signal, cleanUp } = beginReverseStep(["is-panning-to-photos", "has-panned-to-photos"]);
+
   notesScreen.inert = true;
   notesScreen.setAttribute("aria-hidden", "true");
   const sharedNotesPage = document.getElementById("mobile-notes-page-content");
@@ -289,11 +453,263 @@ function turnBackToPhotosStep() {
   guestbook.classList.remove("has-panned-to-notes", "has-panned-to-photos", "is-panning-to-notes");
   guestbook.classList.add("is-mobile-book-mode", "is-mobile-notes-page", "is-panning-to-photos");
   window.clearTimeout(pageTurnTimer);
-  requestAnimationFrame(() => guestbook.classList.add("has-panned-to-photos"));
+  requestAnimationFrame(() => {
+    if (!signal.aborted) guestbook.classList.add("has-panned-to-photos");
+  });
   pageTurnTimer = window.setTimeout(() => {
-    guestbook.classList.remove("is-panning-to-photos", "has-panned-to-photos");
+    if (signal.aborted) return;
     showScreen("photos", { push: true, focus: true });
+    cleanUp();
   }, 660);
+}
+
+function beginReverseStep(classes) {
+  cancelReverseStepTransition?.();
+  const guestbook = document.querySelector(".guestbook");
+  const controller = new AbortController();
+  const cleanUp = () => {
+    controller.abort();
+    window.clearTimeout(pageTurnTimer);
+    guestbook.classList.remove(...classes);
+    cancelReverseStepTransition = null;
+  };
+  cancelReverseStepTransition = cleanUp;
+  return { signal: controller.signal, cleanUp };
+}
+
+async function reverseDesktopToPhotos() {
+  const guestbook = document.querySelector(".guestbook");
+  const photosScreen = document.getElementById("screen-photos");
+  const notesScreen = document.getElementById("screen-notes");
+  const { signal, cleanUp } = beginReverseStep(["is-fading-to-notes", "has-faded-to-notes", "is-returning-to-photos"]);
+  photosScreen.hidden = false;
+  photosScreen.inert = true;
+  photosScreen.setAttribute("aria-hidden", "true");
+  notesScreen.inert = true;
+  notesScreen.setAttribute("aria-hidden", "true");
+  guestbook.classList.add("is-fading-to-notes", "has-faded-to-notes", "is-returning-to-photos");
+  // Start at the forward transition's end state before reversing it.
+  const progress = notesScreen.querySelector(".progress");
+  void progress.offsetWidth;
+  const fade = waitForOpacityFade(progress, signal);
+  guestbook.classList.remove("has-faded-to-notes");
+  await fade;
+  if (signal.aborted) return;
+  showScreen("photos", { push: true, focus: true });
+  cleanUp();
+}
+
+async function reverseReviewToNotes() {
+  const guestbook = document.querySelector(".guestbook");
+  const notesScreen = document.getElementById("screen-notes");
+  const reviewScreen = document.getElementById("screen-review");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    showScreen("notes", { push: true, focus: true });
+    return;
+  }
+
+  if (window.matchMedia("(min-width: 720px)").matches) {
+    const { signal, cleanUp } = beginReverseStep(["is-preparing-desktop-review", "has-desktop-review-content", "is-returning-from-desktop-review"]);
+    notesScreen.inert = true;
+    guestbook.classList.add("is-preparing-desktop-review", "has-desktop-review-content", "is-returning-from-desktop-review");
+    guestbook.classList.remove("is-desktop-review");
+    setDesktopReviewControls(false);
+    const content = document.querySelector(".desktop-review-content");
+    void content.offsetWidth;
+    const fade = waitForOpacityFade(content, signal);
+    guestbook.classList.remove("has-desktop-review-content");
+    await fade;
+    if (signal.aborted) return;
+    showScreen("notes", { push: true, focus: true });
+    cleanUp();
+    return;
+  }
+
+  await transitionMobileReview(false);
+}
+
+async function waitForMobileTransition(element, properties, signal) {
+  if (signal.aborted) return;
+  // Flush the new styles so the browser has created the CSS transitions.
+  void element.offsetWidth;
+  const transitions = element.getAnimations().filter((animation) =>
+    properties.includes(animation.transitionProperty));
+  if (!transitions.length) return;
+
+  let onAbort;
+  const aborted = new Promise((resolve) => {
+    onAbort = resolve;
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  await Promise.race([
+    Promise.all(transitions.map((animation) => animation.finished.catch(() => {}))),
+    aborted,
+  ]);
+  signal.removeEventListener("abort", onAbort);
+}
+
+async function fadeMobileReviewThanksOut(thanks, signal) {
+  if (signal.aborted) return false;
+  const opacity = window.getComputedStyle(thanks).opacity;
+  const fade = thanks.animate([{ opacity }, { opacity: 0 }], {
+    duration: 360,
+    easing: "ease",
+    fill: "both",
+  });
+  // Keep the final opacity in place until the review screen is hidden. Also
+  // release the animation and inline style if navigation interrupts the zoom.
+  signal.addEventListener("abort", () => {
+    fade.cancel();
+    thanks.style.removeProperty("opacity");
+  }, { once: true });
+  try {
+    await fade.finished;
+  } catch {
+    return false;
+  }
+  if (signal.aborted) return false;
+  thanks.style.opacity = "0";
+  fade.cancel();
+  return true;
+}
+
+async function playMobileReviewAnimation(element, frames, signal) {
+  if (signal.aborted) return false;
+  const animation = element.animate(frames, {
+    duration: 360,
+    easing: "ease",
+    fill: "both",
+  });
+  const cancel = () => animation.cancel();
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    await animation.finished;
+    return !signal.aborted;
+  } catch {
+    return false;
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    animation.cancel();
+  }
+}
+
+async function transitionMobileReview(toReview) {
+  if (cancelReverseStepTransition) return;
+  const guestbook = document.querySelector(".guestbook");
+  const book = document.querySelector("#screen-photos .photo-book");
+  const notesScreen = document.getElementById("screen-notes");
+  const reviewScreen = document.getElementById("screen-review");
+  const thanks = reviewScreen.querySelector(".review-thank-you");
+  const { signal, cleanUp } = beginReverseStep([
+    "is-mobile-book-transition", "is-preparing-mobile-review", "is-mobile-review-zoom-controlled",
+  ]);
+  let zoomStart;
+  if (toReview) {
+    const content = prepareMobileReview();
+    await Promise.all(Array.from(content.querySelectorAll("img"), (image) => image.decode().catch(() => {})));
+    if (signal.aborted) return;
+    // Hide the text before mounting Preview, and hold it in its layout slot.
+    thanks.style.opacity = "0";
+    signal.addEventListener("abort", () => thanks.style.removeProperty("opacity"), { once: true });
+    const source = window.getComputedStyle(book);
+    zoomStart = { transform: source.transform, transformOrigin: source.transformOrigin };
+    guestbook.classList.add("is-mobile-review-zoom-controlled");
+    guestbook.classList.add("is-preparing-mobile-review");
+    reviewScreen.hidden = false;
+    reviewScreen.inert = true;
+    reviewScreen.setAttribute("aria-hidden", "true");
+    syncMobileReviewPosition();
+    notesScreen.inert = true;
+  } else {
+    reviewScreen.inert = true;
+    // Do not change any book classes until the text is fully invisible.
+    const fadedOut = await fadeMobileReviewThanksOut(thanks, signal);
+    if (signal.aborted) return;
+    if (!fadedOut) {
+      cleanUp();
+      showScreen("review", { focus: false });
+      return;
+    }
+  }
+
+  guestbook.classList.add("is-mobile-book-transition");
+  // Commit the source geometry before changing the transform.
+  void book.offsetWidth;
+  if (toReview) {
+    showScreen("review", { push: true, focus: false });
+    guestbook.classList.remove("is-preparing-mobile-review");
+    const target = window.getComputedStyle(book);
+    const zoomEnd = { transform: target.transform, transformOrigin: target.transformOrigin };
+    const zoomed = await playMobileReviewAnimation(book, [zoomStart, zoomEnd], signal);
+    if (signal.aborted) return;
+    if (zoomed) {
+      // The underlying book styles are already at the final size and position.
+      await playMobileReviewAnimation(thanks, [{ opacity: 0 }, { opacity: 1 }], signal);
+      if (signal.aborted) return;
+    }
+  } else {
+    guestbook.classList.remove("is-mobile-review-page");
+    guestbook.classList.add("is-mobile-notes-page");
+    await waitForMobileTransition(book, ["transform", "transform-origin"], signal);
+  }
+  if (signal.aborted) return;
+  if (!toReview) showScreen("notes", { push: true, focus: true });
+  else {
+    const heading = document.getElementById("review-title");
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
+  cleanUp();
+}
+
+function waitForOpacityFade(element, signal) {
+  return new Promise((resolve) => {
+    if (signal.aborted) return resolve();
+    const finish = () => {
+      window.clearTimeout(timer);
+      element.removeEventListener("transitionend", onEnd);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const onEnd = (event) => {
+      if (event.target === element && event.propertyName === "opacity") finish();
+    };
+    const timer = window.setTimeout(finish, 420);
+    element.addEventListener("transitionend", onEnd);
+    signal.addEventListener("abort", finish, { once: true });
+  });
+}
+
+async function fadeDesktopToReview() {
+  if (cancelDesktopReviewTransition) return;
+  const guestbook = document.querySelector(".guestbook");
+  const notesScreen = document.getElementById("screen-notes");
+  const content = prepareDesktopReview();
+  const controller = new AbortController();
+  const { signal } = controller;
+  const cleanUp = () => {
+    controller.abort();
+    guestbook.classList.remove("is-preparing-desktop-review", "has-desktop-review-content");
+    cancelDesktopReviewTransition = null;
+  };
+  cancelDesktopReviewTransition = cleanUp;
+  notesScreen.inert = true;
+  guestbook.classList.add("is-preparing-desktop-review");
+
+  // Decode the read-only layer while it is transparent and the book stays put.
+  void content.offsetWidth;
+  await Promise.all([
+    ...Array.from(content.querySelectorAll("img"), (image) => image.decode().catch(() => {})),
+    document.fonts?.ready,
+  ]);
+  if (signal.aborted) return;
+
+  const fade = waitForOpacityFade(content, signal);
+  guestbook.classList.add("has-desktop-review-content");
+  await fade;
+  if (signal.aborted) return;
+  showScreen("review", { push: true, focus: true });
+  cleanUp();
 }
 
 function fadeToReviewStep() {
@@ -305,28 +721,19 @@ function fadeToReviewStep() {
     return;
   }
 
-  reviewScreen.hidden = false;
-  reviewScreen.inert = true;
-  reviewScreen.setAttribute("aria-hidden", "true");
-  notesScreen.inert = true;
-  notesScreen.setAttribute("aria-hidden", "true");
-  if (window.matchMedia("(max-width: 719px)").matches) {
-    const sharedNotesPage = document.getElementById("mobile-notes-page-content");
-    if (sharedNotesPage) {
-      sharedNotesPage.inert = true;
-      sharedNotesPage.setAttribute("aria-hidden", "true");
-    }
+  if (window.matchMedia("(min-width: 720px)").matches) {
+    void fadeDesktopToReview();
+    return;
   }
-  guestbook.classList.add("is-fading-to-review");
-  window.clearTimeout(pageTurnTimer);
-  requestAnimationFrame(() => guestbook.classList.add("has-faded-to-review"));
-  pageTurnTimer = window.setTimeout(() => {
-    guestbook.classList.remove("is-fading-to-review", "has-faded-to-review");
-    showScreen("review", { push: true, focus: true });
-  }, 440);
+
+  void transitionMobileReview(true);
 }
 
 document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-finish]")) {
+    document.getElementById("finish-button").click();
+    return;
+  }
   const button = event.target.closest("[data-go]");
   if (!button) return;
   event.preventDefault();
@@ -335,13 +742,20 @@ document.addEventListener("click", (event) => {
       if (!document.querySelector(".guestbook").classList.contains("is-turning-to-photos")) turnIntoPhotoStep();
       return;
     }
-    if (!document.getElementById("screen-notes").hidden && window.matchMedia("(max-width: 719px)").matches) {
-      if (!document.querySelector(".guestbook").classList.contains("is-panning-to-photos")) turnBackToPhotosStep();
+    if (!document.getElementById("screen-notes").hidden) {
+      if (!cancelReverseStepTransition) turnBackToPhotosStep();
       return;
     }
   }
   if (button.dataset.go === "welcome" && !document.getElementById("screen-photos").hidden) {
     if (!cancelWelcomeTurn) turnBackToWelcome();
+    return;
+  }
+  if (button.dataset.go === "notes" && (
+    document.querySelector(".guestbook").classList.contains("is-desktop-review") ||
+    !document.getElementById("screen-review").hidden
+  )) {
+    if (!cancelReverseStepTransition) void reverseReviewToNotes();
     return;
   }
   if (button.dataset.go === "notes" && !document.getElementById("screen-photos").hidden) {
@@ -358,10 +772,15 @@ document.addEventListener("click", (event) => {
 
 window.addEventListener("popstate", () => {
   cancelWelcomeTurn?.();
+  cancelDesktopReviewTransition?.();
+  cancelReverseStepTransition?.();
   showScreen(screenNameFromHash(), { focus: false });
+  if (submissionConfirmed) window.history.replaceState({ screen: "success" }, "", "#success");
 });
 window.matchMedia("(max-width: 719px)").addEventListener("change", () => {
   cancelWelcomeTurn?.();
+  cancelDesktopReviewTransition?.();
+  cancelReverseStepTransition?.();
   if (isMobileViewport()) {
     setMobileStampToolboxOpen(false);
   } else {
@@ -990,3 +1409,7 @@ photoUpload.addEventListener("change", async () => {
 });
 
 showScreen(screenNameFromHash(), { focus: false });
+window.addEventListener("resize", syncBookSpine);
+window.addEventListener("resize", syncMobileReviewPosition);
+document.fonts?.ready.then(syncBookSpine);
+document.fonts?.ready.then(syncMobileReviewPosition);
