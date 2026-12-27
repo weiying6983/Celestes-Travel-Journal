@@ -155,6 +155,33 @@ function placeNotesPageForMobile(mobileBookMode) {
   notesBook.insertBefore(writingPage, gutter);
 }
 
+// The editor spread is normally drawn at half size and enlarged by a
+// transform. At rest, lay it out at its displayed size so text, SVGs and
+// paper details are rasterised at the device's native pixel density.
+function syncMobileEditorWidth() {
+  const guestbook = document.querySelector(".guestbook");
+  if (!window.matchMedia("(max-width: 719px)").matches) return;
+  const style = window.getComputedStyle(guestbook);
+  const width = guestbook.getBoundingClientRect().width
+    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+  if (width > 0) guestbook.style.setProperty("--mobile-editor-book-width", `${width}px`);
+}
+
+// The existing animation uses the small spread and a scale transform.
+// Switch to that equivalent geometry before starting a transition, so the
+// animation can run unchanged. Restore the sharp layout after it finishes.
+function prepareMobileEditorAnimation(signal) {
+  const guestbook = document.querySelector(".guestbook");
+  const book = document.querySelector("#screen-photos .photo-book");
+  guestbook.classList.add("is-preparing-mobile-editor-animation", "is-mobile-editor-legacy");
+  void book.offsetWidth;
+  guestbook.classList.remove("is-preparing-mobile-editor-animation");
+  const restore = () => guestbook.classList.remove("is-mobile-editor-legacy");
+  signal?.addEventListener("abort", restore, { once: true });
+  return restore;
+}
+
 function showScreen(name, { push = false, focus = true } = {}) {
   const target = submissionConfirmed ? "success" : screens.includes(name) ? name : "welcome";
   if (target === "review") reviewNoteBody.value = noteMessage.value;
@@ -322,11 +349,13 @@ function turnBackToWelcome() {
 
   window.clearTimeout(pageTurnTimer);
   photosScreen.inert = true;
+  let restoreEditorLayout = () => {};
   const cleanUp = () => {
     window.clearTimeout(pageTurnTimer);
     turningPage.removeEventListener("animationend", handlePageTurnEnd);
     book.removeEventListener("transitionend", handleZoomEnd);
     guestbook.classList.remove("is-zooming-out-to-welcome", "is-turning-to-welcome");
+    restoreEditorLayout();
     cancelWelcomeTurn = null;
   };
   const book = document.querySelector("#screen-photos .photo-book");
@@ -359,6 +388,7 @@ function turnBackToWelcome() {
   cancelWelcomeTurn = cleanUp;
 
   if (mobile && book) {
+    restoreEditorLayout = prepareMobileEditorAnimation();
     // Flush the current zoomed transform before starting the reverse transition.
     window.getComputedStyle(book).transform;
     book.addEventListener("transitionend", handleZoomEnd);
@@ -383,6 +413,7 @@ function turnToNotesStep() {
 
   if (mobile) {
     const { signal, cleanUp } = beginReverseStep(["is-panning-to-notes", "has-panned-to-notes"]);
+    prepareMobileEditorAnimation(signal);
     const sharedNotesPage = document.getElementById("mobile-notes-page-content");
     notesScreen.hidden = false;
     notesScreen.inert = true;
@@ -442,6 +473,7 @@ function turnBackToPhotosStep() {
   }
 
   const { signal, cleanUp } = beginReverseStep(["is-panning-to-photos", "has-panned-to-photos"]);
+  prepareMobileEditorAnimation(signal);
 
   notesScreen.inert = true;
   notesScreen.setAttribute("aria-hidden", "true");
@@ -608,6 +640,7 @@ async function transitionMobileReview(toReview) {
     const content = prepareMobileReview();
     await Promise.all(Array.from(content.querySelectorAll("img"), (image) => image.decode().catch(() => {})));
     if (signal.aborted) return;
+    prepareMobileEditorAnimation(signal);
     // Hide the text before mounting Preview, and hold it in its layout slot.
     thanks.style.opacity = "0";
     signal.addEventListener("abort", () => thanks.style.removeProperty("opacity"), { once: true });
@@ -1408,7 +1441,9 @@ photoUpload.addEventListener("change", async () => {
   if (added) photoStatus.textContent = `${added} photo${added === 1 ? "" : "s"} added. Drag to arrange them.`;
 });
 
+syncMobileEditorWidth();
 showScreen(screenNameFromHash(), { focus: false });
+window.addEventListener("resize", syncMobileEditorWidth);
 window.addEventListener("resize", syncBookSpine);
 window.addEventListener("resize", syncMobileReviewPosition);
 document.fonts?.ready.then(syncBookSpine);

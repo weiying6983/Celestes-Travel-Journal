@@ -2550,3 +2550,35 @@ button { -webkit-tap-highlight-color: transparent; }
   .success-book-slot { width: 55%; }
   .success-message p { font-size: 16px; }
 }
+/* Render the stationary mobile editor at its on-screen size. The animated
+   spread keeps its original geometry until each transition has completed. */
+@media (max-width: 719px) {
+  @supports (zoom: 2) {
+    .guestbook.is-mobile-book-mode:is(.is-mobile-photo-page, .is-mobile-notes-page):not(:is(
+      .is-mobile-editor-legacy, .is-turning-to-photos, .is-turning-to-welcome,
+      .is-zooming-out-to-welcome, .is-zooming-to-mobile-photo,
+      .is-panning-to-notes, .is-panning-to-photos, .is-mobile-book-transition,
+      .is-mobile-review-page, .is-preparing-mobile-review
+    )) #screen-photos .photo-book {
+      zoom: 2;
+      top: 0;
+      left: 0;
+      width: var(--mobile-editor-book-width, calc(100vw - 2 * var(--page-gutter)));
+      transform: translateX(calc(var(--page-gutter) / 2)) rotate(-.2deg) !important;
+      transform-origin: calc(0px - var(--page-gutter)) center;
+      transition: none !important;
+    }
+    .guestbook.is-mobile-book-mode.is-mobile-notes-page:not(:is(
+      .is-mobile-editor-legacy, .is-turning-to-photos, .is-turning-to-welcome,
+      .is-zooming-out-to-welcome, .is-zooming-to-mobile-photo,
+      .is-panning-to-notes, .is-panning-to-photos, .is-mobile-book-transition,
+      .is-mobile-review-page, .is-preparing-mobile-review
+    )) #screen-photos .photo-book {
+      transform: translateX(calc(var(--page-gutter) / 2 - 50%)) rotate(-.2deg) !important;
+      transform-origin: calc(100% - var(--page-gutter)) center;
+    }
+    .guestbook.is-preparing-mobile-editor-animation #screen-photos .photo-book {
+      transition: none !important;
+    }
+  }
+}
