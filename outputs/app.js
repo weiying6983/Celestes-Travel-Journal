@@ -155,19 +155,6 @@ function placeNotesPageForMobile(mobileBookMode) {
   notesBook.insertBefore(writingPage, gutter);
 }
 
-// The editor spread is normally drawn at half size and enlarged by a
-// transform. At rest, lay it out at its displayed size so text, SVGs and
-// paper details are rasterised at the device's native pixel density.
-function syncMobileEditorWidth() {
-  const guestbook = document.querySelector(".guestbook");
-  if (!window.matchMedia("(max-width: 719px)").matches) return;
-  const style = window.getComputedStyle(guestbook);
-  const width = guestbook.getBoundingClientRect().width
-    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-    - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
-  if (width > 0) guestbook.style.setProperty("--mobile-editor-book-width", `${width}px`);
-}
-
 // The existing animation uses the small spread and a scale transform.
 // Switch to that equivalent geometry before starting a transition, so the
 // animation can run unchanged. Restore the sharp layout after it finishes.
@@ -1513,10 +1500,8 @@ photoUpload.addEventListener("change", async () => {
   if (added) photoStatus.textContent = `${added} photo${added === 1 ? "" : "s"} added. Drag to arrange them.`;
 });
 
-syncMobileEditorWidth();
 rememberMobileEditorViewport();
 showScreen(screenNameFromHash(), { focus: false });
-window.addEventListener("resize", syncMobileEditorWidth);
 window.addEventListener("resize", syncBookSpine);
 window.addEventListener("resize", syncMobileReviewPosition);
 document.fonts?.ready.then(syncBookSpine);

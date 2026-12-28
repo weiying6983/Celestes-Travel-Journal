@@ -1320,7 +1320,7 @@ button { -webkit-tap-highlight-color: transparent; }
     aspect-ratio: 1.42 / 1;
     grid-template-columns: 1fr 1fr;
     transform-style: preserve-3d;
-    transform-origin: calc(0px - var(--page-gutter)) center;
+    transform-origin: left center;
     transition: transform 650ms cubic-bezier(.22, .68, .2, 1);
   }
   .guestbook.is-mobile-photo-page:is(:not(.is-turning-to-welcome), .is-zooming-out-to-welcome) #screen-photos .photo-book-note-page,
@@ -1513,7 +1513,7 @@ button { -webkit-tap-highlight-color: transparent; }
     width: 100%;
     aspect-ratio: 1.42 / 1;
     grid-template-columns: 1fr 1fr;
-    transform-origin: calc(0px - var(--page-gutter)) center;
+    transform-origin: left center;
     transition: none;
   }
   .guestbook.is-mobile-book-mode:not(.is-turning-to-photos) #screen-photos .photo-book,
@@ -1521,7 +1521,7 @@ button { -webkit-tap-highlight-color: transparent; }
     transform: scale(2) rotate(-.2deg);
   }
   .guestbook.is-mobile-book-mode.is-mobile-notes-page #screen-photos .photo-book {
-    transform-origin: calc(100% - var(--page-gutter)) center;
+    transform-origin: right center;
   }
   .guestbook.is-mobile-book-mode.is-panning-to-notes #screen-photos .photo-book,
   .guestbook.is-mobile-book-mode.is-panning-to-photos #screen-photos .photo-book {
@@ -1529,10 +1529,10 @@ button { -webkit-tap-highlight-color: transparent; }
     will-change: transform-origin;
   }
   .guestbook.is-mobile-book-mode.has-panned-to-notes #screen-photos .photo-book {
-    transform-origin: calc(100% - var(--page-gutter)) center;
+    transform-origin: right center;
   }
   .guestbook.is-mobile-book-mode.has-panned-to-photos #screen-photos .photo-book {
-    transform-origin: calc(0px - var(--page-gutter)) center;
+    transform-origin: left center;
   }
   .guestbook.is-mobile-book-mode #screen-photos .photo-entry-page { grid-column: 1; }
   .guestbook.is-mobile-book-mode #screen-photos .photo-book-note-page,
@@ -1776,7 +1776,7 @@ button { -webkit-tap-highlight-color: transparent; }
      Keep the full spread mounted until the zoom has finished. */
   .guestbook.is-mobile-book-mode.is-mobile-photo-page.is-zooming-out-to-welcome #screen-photos .photo-book {
     transform: rotate(-.2deg);
-    transform-origin: calc(0px - var(--page-gutter)) center;
+    transform-origin: left center;
     transition: transform 650ms cubic-bezier(.8, 0, .78, .32);
   }
   .guestbook.is-zooming-out-to-welcome #screen-photos .progress,
@@ -2345,12 +2345,17 @@ button { -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 719px) {
   .guestbook {
-    /* Reserve the editor's full-height slot even on short mobile viewports.
-       Both books use this stage, including when the page needs to scroll. */
-    --mobile-book-stage-height: max(
-      calc(var(--mobile-editor-locked-viewport-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
-      calc((100vw - 2 * var(--page-gutter)) / .71 + 27px + var(--mobile-stepper-gap) + 48px + 44px)
+    /* The visible leaf is .71 times as wide as it is tall. Reserve the
+       control rows and a little space for the cover before fitting it. */
+    --mobile-book-stage-height: calc(var(--mobile-editor-locked-viewport-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --mobile-editor-book-width: min(
+      calc(100vw - 2 * var(--page-gutter)),
+      max(120px, calc((var(--mobile-book-stage-height) - 27px - var(--mobile-stepper-gap) - 48px - 44px - 24px) * .71))
     );
+  }
+  .welcome-content, .photo-content, .notes-content {
+    max-width: var(--mobile-editor-book-width);
+    margin-inline: auto;
   }
   #screen-welcome, #screen-photos {
     min-height: var(--mobile-book-stage-height);
@@ -2593,9 +2598,10 @@ button { -webkit-tap-highlight-color: transparent; }
       zoom: 2;
       top: 0;
       left: 0;
-      width: var(--mobile-editor-book-width, calc(100vw - 2 * var(--page-gutter)));
-      transform: translateX(calc(var(--page-gutter) / 2)) rotate(-.2deg) !important;
-      transform-origin: calc(0px - var(--page-gutter)) center;
+      width: var(--mobile-editor-book-width);
+      height: calc(var(--mobile-editor-book-width) / 1.42);
+      transform: rotate(-.2deg) !important;
+      transform-origin: left center;
       transition: none !important;
     }
     .guestbook.is-mobile-book-mode.is-mobile-notes-page:not(:is(
@@ -2604,8 +2610,8 @@ button { -webkit-tap-highlight-color: transparent; }
       .is-panning-to-notes, .is-panning-to-photos, .is-mobile-book-transition,
       .is-mobile-review-page, .is-preparing-mobile-review
     )) #screen-photos .photo-book {
-      transform: translateX(calc(var(--page-gutter) / 2 - 50%)) rotate(-.2deg) !important;
-      transform-origin: calc(100% - var(--page-gutter)) center;
+      transform: translateX(-50%) rotate(-.2deg) !important;
+      transform-origin: right center;
     }
     .guestbook.is-preparing-mobile-editor-animation #screen-photos .photo-book {
       transition: none !important;
@@ -2641,4 +2647,26 @@ button { -webkit-tap-highlight-color: transparent; }
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
+}
+
+/* Keep the desktop spread within the space between the controls. The intro
+   uses the same width so its turning leaf meets the editor without a jump. */
+@media (min-width: 720px) {
+  .guestbook {
+    --desktop-book-max-width: max(180px, calc((
+      100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      - 27px - 46px - 48px - 44px - 24px
+    ) * 1.42));
+  }
+  .welcome-content, .photo-content, .notes-content {
+    max-width: var(--desktop-book-max-width);
+    margin-inline: auto;
+  }
+}
+
+/* The grid must not grow beyond the aspect-ratio box when its contents
+   have an intrinsic minimum size. This applies to the animated spread too. */
+.photo-book, .notes-book, .welcome-spread {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
 }
