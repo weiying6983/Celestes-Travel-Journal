@@ -1,3 +1,21 @@
+/* Preahvihear is served locally under the SIL Open Font License. */
+@font-face {
+  font-family: "Preahvihear";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("assets/fonts/preahvihear-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Preahvihear";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("assets/fonts/preahvihear-khmer-400.woff2") format("woff2");
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
 :root {
   color-scheme: light;
   --sand: #f8ecde;
@@ -10,9 +28,11 @@
   --grid: rgba(83, 79, 72, .075);
   --note-font-size: 16px;
   --note-line-height: 1.65;
-  --note-font-family: "Bradley Hand", "Comic Sans MS", cursive;
+  --note-font-family: "Journal Bradley Hand", "Bradley Hand", "Comic Sans MS", cursive;
+  --ui-font-family: "Journal Avenir Next", "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif;
+  --display-font-family: "Preahvihear", sans-serif;
   --review-book-scale: .88;
-  font-family: "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif;
+  font-family: var(--ui-font-family);
   color: var(--ink);
   background: var(--sand);
   font-synthesis: none;
@@ -78,7 +98,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .welcome-title {
   margin: 0 0 38px;
   text-align: center;
-  font-family: "Preahvihear", sans-serif;
+  font-family: var(--display-font-family);
   font-size: clamp(17px, 4.7vw, 22px);
   font-weight: 400;
   letter-spacing: -.025em;
@@ -173,7 +193,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .notes-turn-title {
   max-width: 86%;
   margin: 9% 8%;
-  font-family: "Bradley Hand", "Comic Sans MS", cursive;
+  font-family: var(--note-font-family);
   font-size: clamp(17px, 2.2vw, 22px);
   letter-spacing: -.01em;
   line-height: 1.38;
@@ -376,7 +396,7 @@ button { -webkit-tap-highlight-color: transparent; }
   left: 9%;
   width: 80%;
   font-size: clamp(12px, 1.9vw, 15px);
-  font-family: "Bradley Hand", "Comic Sans MS", cursive;
+  font-family: var(--note-font-family);
   line-height: 1.48;
   letter-spacing: -.01em;
 }
@@ -417,7 +437,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   box-shadow: none;
   cursor: pointer;
-  font-family: "Preahvihear", sans-serif;
+  font-family: var(--display-font-family);
   font-size: 18px;
   font-weight: 500;
   letter-spacing: -.04em;
@@ -453,7 +473,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border: 0;
   background: transparent;
   box-shadow: none;
-  font-family: "Preahvihear", sans-serif;
+  font-family: var(--display-font-family);
   font-size: 18px;
   transform: rotate(-.35deg);
 }
@@ -743,7 +763,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .notes-writing-inner h1, .notes-stamps-title {
   max-width: 100%;
   margin: 0;
-  font-family: "Bradley Hand", "Comic Sans MS", cursive;
+  font-family: var(--note-font-family);
   font-size: clamp(17px, 2.2vw, 22px);
   font-weight: 400;
   letter-spacing: -.01em;
@@ -914,7 +934,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 12%;
   place-items: center;
   margin: 0;
-  font: 16px/1.2 "Bradley Hand", "Comic Sans MS", cursive;
+  font: 16px/1.2 var(--note-font-family);
   text-align: center;
   transform: translateY(10px);
 }
@@ -1465,8 +1485,8 @@ button { -webkit-tap-highlight-color: transparent; }
     pointer-events: none;
   }
   .photo-mobile-instructions p { display: block; max-width: 100%; margin: 0; pointer-events: none; }
-  .photo-mobile-title { font-family: "Preahvihear", sans-serif; font-size: clamp(16px, 5vw, 20px); line-height: 1.4; }
-  .photo-mobile-copy { font-family: "Bradley Hand", "Comic Sans MS", cursive; font-size: clamp(11px, 3.2vw, 13px); line-height: 1.55; }
+  .photo-mobile-title { font-family: var(--display-font-family); font-size: clamp(16px, 5vw, 20px); line-height: 1.4; }
+  .photo-mobile-copy { font-family: var(--note-font-family); font-size: clamp(11px, 3.2vw, 13px); line-height: 1.55; }
   .photo-mobile-instructions .photo-add-button {
     position: relative;
     top: auto;
@@ -1717,7 +1737,7 @@ button { -webkit-tap-highlight-color: transparent; }
     border-radius: 2px;
     background: rgba(250, 248, 242, .94);
     box-shadow: 1px 2px 0 rgba(23, 22, 21, .14);
-    font: 11px/1.2 "Preahvihear", sans-serif;
+    font: 11px/1.2 var(--display-font-family);
     cursor: pointer;
     touch-action: manipulation;
   }
@@ -1732,7 +1752,7 @@ button { -webkit-tap-highlight-color: transparent; }
     border: 1px solid rgba(23, 22, 21, .78);
     background: rgba(250, 248, 242, .96);
     box-shadow: 1px 2px 0 rgba(23, 22, 21, .14);
-    font: 10px/1.35 "Bradley Hand", "Comic Sans MS", cursive;
+    font: 10px/1.35 var(--note-font-family);
     pointer-events: none;
   }
   .mobile-stamp-placement-copy { margin: 0; }
@@ -1926,7 +1946,7 @@ button { -webkit-tap-highlight-color: transparent; }
     width: 100%;
     margin: 0;
     opacity: 0;
-    font: 16px/1.2 "Bradley Hand", "Comic Sans MS", cursive;
+    font: 16px/1.2 var(--note-font-family);
     text-align: center;
     visibility: hidden;
     transition: opacity 360ms ease;

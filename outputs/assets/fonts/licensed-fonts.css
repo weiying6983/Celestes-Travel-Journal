@@ -1,0 +1,23 @@
+/*
+ * Optional webfont declarations for the Mac reference typography.
+ * Add only webfont files covered by your license. Do not commit licensed
+ * files to a public repository unless the license permits it.
+ *
+ * Uncomment and update the filenames when the licensed files are available.
+ * Match the Bradley Hand face used on the Mac reference (often Bold).
+ *
+ * @font-face {
+ *   font-family: "Journal Bradley Hand";
+ *   src: url("./bradley-hand-reference.woff2") format("woff2");
+ *   font-style: normal;
+ *   font-weight: 400;
+ *   font-display: block;
+ * }
+ * @font-face {
+ *   font-family: "Journal Avenir Next";
+ *   src: url("./avenir-next-regular.woff2") format("woff2");
+ *   font-style: normal;
+ *   font-weight: 400;
+ *   font-display: block;
+ * }
+ */

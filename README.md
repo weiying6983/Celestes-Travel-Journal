@@ -1,6 +1,12 @@
 # Celeste’s Travel Journal
 
-The journal is a mobile-first scrapbook with photo and stamp editing, handwritten notes, a final preview, and a closing screen. It has no build dependencies. The welcome heading loads Preahvihear from Google Fonts and falls back to a system sans-serif when offline. Open `outputs/index.html` for the standalone version, or use the server described below for shared submissions.
+The journal is a mobile-first scrapbook with photo and stamp editing, handwritten notes, a final preview, and a closing screen. It has no build dependencies. Open `outputs/index.html` for the standalone version, or use the server described below for shared submissions.
+
+## Typography
+
+Preahvihear is bundled as local WOFF2 files with its SIL Open Font License in `outputs/assets/fonts`. The heading and button styles use this font. Notes use the Bradley Hand font stack, and general interface text uses the Avenir Next stack. Those two reference fonts are currently supplied by the operating system where available, so their fallbacks can differ across devices.
+
+For matching typography across platforms, supply webfont licenses and files for the exact Bradley Hand and Avenir Next faces used on the Mac. The font vendors offer [Bradley Hand webfonts](https://www.myfonts.com/collections/bradley-hand-font-itc/) and [Avenir Next webfonts](https://www.myfonts.com/collections/avenir-next-pro-font-linotype/). Follow the license terms for hosting and repository access. The optional declarations in `outputs/assets/fonts/licensed-fonts.css` show where to register the files. Use the matching reference weight, and add additional faces if your license and design require them. The journal waits for registered webfonts before starting a page transition. The server serves WOFF2 files as `font/woff2`.
 
 ## Current experience
 

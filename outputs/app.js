@@ -9,6 +9,15 @@ const screenLabels = {
 
 let submissionConfirmed = false;
 
+// Load the bundled and any configured licensed faces before turning a page.
+// Failed fonts still settle so navigation remains available offline.
+let journalFontsSettled = !document.fonts;
+const journalFontsReady = document.fonts
+  ? Promise.all(Array.from(document.fonts, (face) => face.load().catch(() => {})))
+  : Promise.resolve();
+let waitingForJournalFonts = false;
+journalFontsReady.then(() => { journalFontsSettled = true; });
+
 function screenNameFromHash() {
   const name = window.location.hash.slice(1).replace(/^screen-/, "");
   if (name === "success" && !submissionConfirmed) return "welcome";
@@ -764,6 +773,16 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-go]");
   if (!button) return;
   event.preventDefault();
+  if (!journalFontsSettled) {
+    if (!waitingForJournalFonts) {
+      waitingForJournalFonts = true;
+      void journalFontsReady.then(() => {
+        waitingForJournalFonts = false;
+        if (button.isConnected && !button.closest("[hidden], [inert]")) button.click();
+      });
+    }
+    return;
+  }
   if (button.dataset.go === "photos") {
     if (!document.getElementById("screen-welcome").hidden) {
       if (!document.querySelector(".guestbook").classList.contains("is-turning-to-photos")) turnIntoPhotoStep();
