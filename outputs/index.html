@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Preahvihear&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261226-129" />
+    <link rel="stylesheet" href="styles.css?v=20261227-1" />
   </head>
   <body>
     <main class="guestbook" aria-live="polite">
@@ -310,7 +310,13 @@
             <svg class="closed-cover-art" viewBox="0 0 500 730" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <path d="M 10 10 C 150 6, 335 12, 490 7 Q 498 7, 497 17 C 494 172, 501 335, 496 496 S 500 657, 492 716 Q 492 724, 482 723 C 317 720, 151 729, 12 723 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z" />
             </svg>
-            <h1 class="closed-cover-title" id="success-title">Until our paths cross again</h1>
+            <div class="closed-polaroid">
+              <div class="closed-polaroid-image">
+                <img class="closed-video-poster" src="assets/cover-poster.jpg" alt="A still from the journal cover video" />
+                <video class="closed-cover-video" src="assets/cover-video.mp4" preload="auto" muted playsinline webkit-playsinline loop aria-hidden="true"></video>
+              </div>
+            </div>
+            <h1 class="sr-only" id="success-title">Journal submitted</h1>
           </div>
           </div>
           <div class="success-message">
@@ -328,8 +334,8 @@
       </div>
     </main>
 
-    <script src="app.js?v=20261226-59" defer></script>
+    <script src="app.js?v=20261226-62" defer></script>
     <script src="closing-renderer.js?v=2" defer></script>
-    <script src="submission.js?v=7" defer></script>
+    <script src="submission.js?v=10" defer></script>
   </body>
 </html>

@@ -5,6 +5,50 @@
   const endpoint = document.querySelector('meta[name="guestbook-submit-endpoint"]').content;
   let saving = false;
   let submissionId = null;
+  const coverImage = success.querySelector(".closed-polaroid-image");
+  const coverVideo = coverImage.querySelector("video");
+  const coverPoster = coverImage.querySelector("img");
+  coverVideo.defaultMuted = coverVideo.muted = true;
+  coverVideo.playsInline = true;
+
+  // Start loading early, while the cover is still hidden. Keep the poster
+  // in place if the browser cannot buffer or play the video.
+  const coverReady = Promise.all([
+    coverPoster.decode?.().catch(() => {}),
+    new Promise((resolve) => {
+      if (coverVideo.readyState >= 2 || coverVideo.error) { resolve(); return; }
+      const finish = () => {
+        window.clearTimeout(timeout);
+        coverVideo.removeEventListener("loadeddata", finish);
+        coverVideo.removeEventListener("error", finish);
+        resolve();
+      };
+      const timeout = window.setTimeout(finish, 3000);
+      coverVideo.addEventListener("loadeddata", finish);
+      coverVideo.addEventListener("error", finish);
+      if (coverVideo.networkState === 0) coverVideo.load();
+    }),
+  ]);
+
+  function playClosedCover() {
+    // Leave the still covering the video until a real frame is available.
+    const showPoster = () => coverImage.classList.remove("is-starting", "is-playing");
+    const reveal = () => {
+      if (!coverVideo.paused && coverVideo.readyState >= 2) {
+        coverImage.classList.add("is-playing");
+        coverImage.classList.remove("is-starting");
+      }
+    };
+    try {
+      coverImage.classList.add("is-starting");
+      const playback = coverVideo.play();
+      Promise.resolve(playback).then(() => {
+        if (coverVideo.requestVideoFrameCallback) coverVideo.requestVideoFrameCallback(reveal);
+        else window.requestAnimationFrame(() => window.requestAnimationFrame(reveal));
+      }).catch(showPoster);
+    } catch { showPoster(); }
+  }
+  coverVideo.addEventListener("error", () => coverImage.classList.remove("is-starting", "is-playing"));
 
   function makeId() {
     return globalThis.crypto?.randomUUID?.() ||
@@ -136,7 +180,10 @@
       page.className = `closing-page closing-page-${side}`;
       const cover = document.createElement("div");
       cover.className = "closing-cover-half";
-      cover.append(cleanClone(document.querySelector("#screen-welcome .book-cover-sketch")));
+      // Use the same cover artwork and proportions as the turning exterior.
+      // The old full-spread sketch had fixed 16px / 8px overhangs, which
+      // exceeded the closed cover's proportional overhang on small books.
+      cover.append(cleanClone(success.querySelector(".closed-cover-art")));
       const surface = document.createElement("div");
       surface.className = "closing-page-surface";
       const content = pages[side];
@@ -193,10 +240,27 @@
     return `translate(${dx}px, ${dy}px) rotate(-.2deg) scale(${scaleX}, ${scaleY})`;
   }
 
-  function keepClosedBookAligned(overlay, slot, bounds) {
+  // Once the turn reaches -180deg, the cover is coplanar with the slot.
+  // Retire the entire 3D scene and its spread-sized bounds in the same task.
+  function alignStaticClosedBook(overlay, slot) {
+    const target = slot.getBoundingClientRect();
+    const style = getComputedStyle(slot);
+    const width = parseFloat(style.width);
+    const height = parseFloat(style.height);
+    if (!width || !height) return;
+    Object.assign(overlay.style, {
+      left: `${target.left + target.width / 2 - width / 2}px`,
+      top: `${target.top + target.height / 2 - height / 2}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+      transformOrigin: "center center",
+      transform: "rotate(-.2deg)",
+    });
+  }
+
+  function keepClosedBookAligned(overlay, slot) {
     const update = () => {
-      const transform = alignClosedBook(overlay, slot, bounds);
-      if (transform) overlay.style.transform = transform;
+      alignStaticClosedBook(overlay, slot);
     };
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(slot);
     window.addEventListener("resize", update);
@@ -207,7 +271,7 @@
   async function closeBook() {
     const source = document.querySelector(isMobileViewport()
       ? "#screen-photos .photo-book" : "#screen-notes .notes-book");
-    const pages = await renderClosingPages(source);
+    const [pages] = await Promise.all([renderClosingPages(source), coverReady]);
     const controls = isMobileViewport()
       ? document.querySelectorAll("#screen-review .progress, #screen-review .step-actions, #screen-review .review-thank-you")
       : document.querySelectorAll("#screen-notes .progress, #screen-notes .step-actions, .desktop-review-thanks");
@@ -249,13 +313,14 @@
         ], { duration: 900, easing: "cubic-bezier(.42, .04, .2, 1)" }),
       ]);
 
-      // Pin the exact last frame before releasing the animation fills. Never
-      // resize or reparent the scene, even for a frame.
-      overlay.style.transform = finalTransform;
-      leaf.style.transform = "rotateY(-180deg)";
+      // The final leaf and the slot have the same projected cover geometry.
+      // Keep the actual cover, discard all page frames, and resize the fixed
+      // wrapper to the cover itself before releasing the animation fills.
+      const cover = leaf.querySelector(".closed-book");
+      overlay.classList.add("is-closed");
+      overlay.replaceChildren(cover);
+      alignStaticClosedBook(overlay, slot);
       animations.forEach((animation) => animation?.cancel());
-      overlay.querySelector(".closing-base").remove();
-      leaf.querySelector(".closing-leaf-front").remove();
       overlay.removeAttribute("aria-hidden");
       showScreen("success", { focus: false });
       window.history.replaceState({ screen: "success" }, "", "#success");
@@ -264,7 +329,8 @@
       guestbook.inert = false;
       const message = success.querySelector(".success-message");
       message.style.opacity = "0";
-      keepClosedBookAligned(overlay, slot, bounds);
+      keepClosedBookAligned(overlay, slot);
+      playClosedCover();
     } finally {
       // Restore the editor only after it is hidden by showScreen.
       if (previousOpacity) source.style.setProperty("opacity", previousOpacity, previousPriority);
@@ -328,8 +394,10 @@
       document.querySelectorAll("#screen-photos .photo-book, #screen-notes .notes-book, .progress, .step-actions, .review-thank-you, .desktop-review-thanks")
         .forEach((element) => element.style.removeProperty("visibility"));
       success.classList.remove("is-measuring");
+      success.inert = false;
       guestbook.inert = false;
       showScreen("success");
+      playClosedCover();
       window.history.replaceState({ screen: "success" }, "", "#success");
     } finally { saving = false; }
   }
@@ -345,6 +413,7 @@
     if (saved && location.hash === "#success") {
       submissionConfirmed = true;
       showScreen("success", { focus: false });
+      void coverReady.then(playClosedCover);
     }
   } catch {}
 })();

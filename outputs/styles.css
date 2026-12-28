@@ -629,14 +629,17 @@ button { -webkit-tap-highlight-color: transparent; }
 .camera-icon { display: block; width: 48px; height: 40px; }
 .photo-canvas.has-photos .camera-icon { width: 25px; height: 21px; }
 
-.placed-photo {
-  position: absolute;
-  z-index: 1;
+.placed-photo, .closed-polaroid {
   display: block;
   padding: 4px;
   border: 1px solid rgba(23, 22, 21, .86);
   background: #fffdf8;
   box-shadow: 1px 3px 7px rgba(37, 30, 23, .2);
+}
+
+.placed-photo {
+  position: absolute;
+  z-index: 1;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -839,6 +842,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .stamp-choice {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 60px;
   place-items: center;
@@ -849,6 +853,13 @@ button { -webkit-tap-highlight-color: transparent; }
   touch-action: manipulation;
 }
 .stamp-choice .stamp-tint { width: 100%; height: 66px; }
+.stamp-choice .stamp-tint {
+  grid-area: 1 / 1;
+  min-width: 0;
+  pointer-events: none;
+  transition: none;
+}
+.stamp-choice .stamp-tint:not(.is-ink-active) { visibility: hidden; }
 .stamp-choice.selected { border-color: transparent; transform: rotate(-1deg); }
 .stamp-choice.selected::after {
   position: absolute;
@@ -1742,7 +1753,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .guestbook.is-mobile-note-keyboard-open #screen-notes .step-actions { display: none; }
   .guestbook.is-mobile-note-keyboard-open .note-stamp-layer { pointer-events: none; }
   .guestbook.is-mobile-note-keyboard-open .mobile-notes-page-content .notes-message-field {
-    margin-bottom: var(--mobile-keyboard-inset, 0px);
+    max-height: var(--mobile-note-visible-height, 100%);
   }
   .guestbook.is-mobile-stamp-placement .mobile-notes-page-content .notes-writing-page { touch-action: none; }
   html.is-mobile-note-keyboard-open, body.is-mobile-note-keyboard-open {
@@ -2337,7 +2348,7 @@ button { -webkit-tap-highlight-color: transparent; }
     /* Reserve the editor's full-height slot even on short mobile viewports.
        Both books use this stage, including when the page needs to scroll. */
     --mobile-book-stage-height: max(
-      calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      calc(var(--mobile-editor-locked-viewport-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
       calc((100vw - 2 * var(--page-gutter)) / .71 + 27px + var(--mobile-stepper-gap) + 48px + 44px)
     );
   }
@@ -2418,17 +2429,35 @@ button { -webkit-tap-highlight-color: transparent; }
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.closed-cover-title {
+.closed-polaroid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 66%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  pointer-events: none;
+}
+.closed-polaroid-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #fffdf8;
+}
+.closed-polaroid-image img, .closed-polaroid-image video {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  margin: 0;
-  padding: 12%;
-  font: 400 clamp(20px, 3.6vw, 30px)/1.35 var(--note-font-family);
-  text-align: center;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.closed-cover-title:focus { outline: none; }
+.closed-polaroid-image video { z-index: 0; visibility: hidden; }
+.closed-polaroid-image.is-starting video, .closed-polaroid-image.is-playing video { visibility: visible; }
+.closed-polaroid-image .closed-video-poster { z-index: 1; }
+.closed-polaroid-image.is-playing .closed-video-poster { visibility: hidden; }
+.success-screen #success-title:focus, .closed-book #success-title:focus { outline: none; }
 .success-message { max-width: 480px; font-family: var(--note-font-family); }
 .success-message p { margin: 0; font-size: 18px; line-height: 1.5; }
 .submission-error {
@@ -2453,6 +2482,16 @@ button { -webkit-tap-highlight-color: transparent; }
   transform-origin: top left;
   pointer-events: none;
 }
+.closing-book.is-closed {
+  transform-style: flat;
+  perspective: none;
+  transition: none;
+}
+.closing-book.is-closed > .closed-book {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
 .closing-scene {
   position: absolute;
   inset: 0;
@@ -2474,29 +2513,19 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .closing-cover-half {
   position: absolute;
-  top: -8px;
-  bottom: -8px;
+  inset: 0;
   overflow: visible;
   pointer-events: none;
 }
 .closing-page-left .closing-cover-half {
-  left: -16px;
-  right: 0;
-  clip-path: inset(-12px 0 -12px -12px);
+  clip-path: inset(-20% 0 -20% -20%);
 }
 .closing-page-right .closing-cover-half {
-  left: 0;
-  right: -16px;
-  clip-path: inset(-12px -12px -12px 0);
+  clip-path: inset(-20% -20% -20% 0);
 }
-.closing-cover-half .book-cover-sketch {
-  top: 0;
-  bottom: auto;
-  width: 200%;
-  height: 100%;
-}
-.closing-page-left .book-cover-sketch { left: 0; right: auto; }
-.closing-page-right .book-cover-sketch { right: 0; left: auto; }
+/* Both leaves use .closed-cover-art's proportional bounds, just like the
+   submitted cover. Clip only at the hinge to keep the two covers separate. */
+.closing-cover-half .closed-cover-art { pointer-events: none; }
 .closing-page-surface {
   z-index: 1;
   overflow: hidden;
@@ -2549,6 +2578,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .success-content { gap: 26px; }
   .success-book-slot { width: 55%; }
   .success-message p { font-size: 16px; }
+  .closed-polaroid { padding: 8px; border-width: 2px; box-shadow: 2px 6px 14px rgba(37, 30, 23, .2); }
 }
 /* Render the stationary mobile editor at its on-screen size. The animated
    spread keeps its original geometry until each transition has completed. */
@@ -2580,5 +2610,35 @@ button { -webkit-tap-highlight-color: transparent; }
     .guestbook.is-preparing-mobile-editor-animation #screen-photos .photo-book {
       transition: none !important;
     }
+  }
+}
+
+@media (max-width: 719px) {
+  /* A resting leaf has one visible face. Keeping the reverse face in the
+     compositing tree can expose mirrored text after a back/forward turn. */
+  .guestbook:not(.is-turning-to-photos) #screen-welcome .turning-page-back,
+  .guestbook:not(.is-turning-to-welcome) #screen-photos .photo-page-back {
+    display: none;
+  }
+  .guestbook:not(.is-turning-to-photos) #screen-welcome .welcome-spread > .note-preview-page,
+  .guestbook:not(.is-turning-to-welcome) #screen-photos .photo-book > .photo-entry-page {
+    animation: none;
+    transform: none;
+    transform-style: flat;
+  }
+  .guestbook:not(.is-turning-to-photos) #screen-welcome .turning-page-front {
+    transform: none;
+  }
+  .guestbook.is-turning-to-photos #screen-welcome .turning-page-front,
+  .guestbook.is-turning-to-welcome #screen-photos .photo-page-front {
+    transform: rotateY(0deg);
+  }
+  .guestbook.is-turning-to-photos #screen-welcome .turning-page-back,
+  .guestbook.is-turning-to-welcome #screen-photos .photo-page-back {
+    transform: rotateY(180deg);
+  }
+  .guestbook :is(.turning-page-face, .photo-page-face) {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
 }

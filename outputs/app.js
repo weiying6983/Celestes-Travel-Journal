@@ -360,8 +360,15 @@ function turnBackToWelcome() {
   };
   const book = document.querySelector("#screen-photos .photo-book");
   const finish = () => {
-    cleanUp();
-    showScreen("welcome", { push: true, focus: true });
+    // On mobile, retire the outgoing book before releasing its 3D/zoom state.
+    // Otherwise the filled reverse face can be recomposited at rest.
+    if (mobile) {
+      showScreen("welcome", { push: true, focus: true });
+      cleanUp();
+    } else {
+      cleanUp();
+      showScreen("welcome", { push: true, focus: true });
+    }
   };
   const startFlip = () => {
     window.clearTimeout(pageTurnTimer);
@@ -887,24 +894,61 @@ function setMobileStampToolboxOpen(open, { restoreFocus = false } = {}) {
   }
 }
 
+let mobileEditorViewport = null;
+
+function rememberMobileEditorViewport() {
+  if (!isMobileViewport()) return;
+  const guestbook = document.querySelector(".guestbook");
+  if (guestbook.style.getPropertyValue("--mobile-editor-locked-viewport-height")) return;
+  const height = parseFloat(window.getComputedStyle(guestbook).minHeight);
+  if (height > 0) {
+    mobileEditorViewport = {
+      height,
+      visibleHeight: window.visualViewport?.height ?? window.innerHeight,
+      width: window.innerWidth,
+    };
+  }
+}
+
 function setMobileNoteKeyboardOpen(open) {
   if (!isMobileViewport()) return;
   if (open && mobileStampToolboxOpen) setMobileStampToolboxOpen(false);
+  const guestbook = document.querySelector(".guestbook");
+  if (open && mobileEditorViewport) {
+    guestbook.style.setProperty("--mobile-editor-locked-viewport-height", `${mobileEditorViewport.height}px`);
+  }
   document.documentElement.classList.toggle("is-mobile-note-keyboard-open", open);
   document.body.classList.toggle("is-mobile-note-keyboard-open", open);
-  document.querySelector(".guestbook").classList.toggle("is-mobile-note-keyboard-open", open);
+  guestbook.classList.toggle("is-mobile-note-keyboard-open", open);
   updateMobileKeyboardInset();
 }
 
 function updateMobileKeyboardInset() {
   const guestbook = document.querySelector(".guestbook");
-  if (!isMobileViewport() || !guestbook.classList.contains("is-mobile-note-keyboard-open")) {
-    guestbook.style.removeProperty("--mobile-keyboard-inset");
+  if (!isMobileViewport()) {
+    guestbook.style.removeProperty("--mobile-editor-locked-viewport-height");
+    guestbook.style.removeProperty("--mobile-note-visible-height");
     return;
   }
   const viewport = window.visualViewport;
-  const inset = viewport ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
-  guestbook.style.setProperty("--mobile-keyboard-inset", `${inset}px`);
+  const keyboardOpen = guestbook.classList.contains("is-mobile-note-keyboard-open");
+  const visibleHeight = viewport?.height ?? window.innerHeight;
+  // Blur can occur before the keyboard finishes closing. Keep the original
+  // stage until the visual viewport has recovered.
+  if (!keyboardOpen && mobileEditorViewport &&
+      (visibleHeight >= mobileEditorViewport.visibleHeight - 2 ||
+       Math.abs(window.innerWidth - mobileEditorViewport.width) > 40)) {
+    guestbook.style.removeProperty("--mobile-editor-locked-viewport-height");
+  }
+  if (keyboardOpen) {
+    const field = noteMessage.closest(".notes-message-field");
+    const bottom = (viewport?.offsetTop ?? 0) + visibleHeight;
+    const available = bottom - field.getBoundingClientRect().top - 8;
+    guestbook.style.setProperty("--mobile-note-visible-height", `${Math.max(48, Math.floor(available))}px`);
+  } else {
+    guestbook.style.removeProperty("--mobile-note-visible-height");
+    rememberMobileEditorViewport();
+  }
 }
 
 function clearNoteStampSelection({ deselectPlaced = false } = {}) {
@@ -933,13 +977,38 @@ function stampTintFilter(color = selectedInkColor) {
     : "";
 }
 
+// Keep the actual picker images mounted and decoded. Switching visibility
+// avoids a new image request or a blank frame when the ink changes.
+const stampPickerImages = new WeakMap();
+function prepareStampPickerImages() {
+  const variants = new Set(inkStampVariants.values());
+  document.querySelectorAll(".stamp-choice").forEach((stamp) => {
+    const original = stamp.querySelector(".stamp-tint");
+    const images = new Map();
+    for (const variant of variants) {
+      const image = variant === "black" ? original : original.cloneNode(false);
+      image.src = `assets/stamps/${stamp.dataset.stampName}-${variant}.png`;
+      image.decoding = "sync";
+      image.setAttribute("aria-hidden", "true");
+      image.classList.toggle("is-ink-active", variant === "black");
+      if (image !== original) stamp.append(image);
+      images.set(variant, image);
+      image.decode?.().catch(() => {});
+    }
+    stampPickerImages.set(stamp, images);
+  });
+}
+
 function updateNoteInk(swatch) {
   const color = swatch.style.getPropertyValue("--ink").trim();
   selectedInkColor = color;
+  const variant = inkStampVariants.get(color) || "black";
   document.querySelectorAll(".stamp-choice").forEach((stamp) => {
-    const image = stamp.querySelector(".stamp-tint");
-    image.src = stampAsset(stamp.dataset.stampName, color);
-    image.style.filter = stampTintFilter(color);
+    const images = stampPickerImages.get(stamp);
+    for (const [name, image] of images) {
+      image.classList.toggle("is-ink-active", name === variant);
+      image.style.filter = name === variant ? stampTintFilter(color) : "";
+    }
   });
 }
 
@@ -1122,6 +1191,7 @@ document.querySelectorAll(".crayon-swatch").forEach((swatch) => {
     updateMobileStampPlacement();
   });
 });
+prepareStampPickerImages();
 updateNoteInk(document.querySelector(".crayon-swatch.selected"));
 if (isMobileViewport()) setMobileStampToolboxOpen(false);
 else mobileStampToolbox.removeAttribute("aria-hidden");
@@ -1194,6 +1264,8 @@ noteMessage.addEventListener("blur", () => setMobileNoteKeyboardOpen(false));
 window.visualViewport?.addEventListener("resize", updateMobileKeyboardInset);
 window.visualViewport?.addEventListener("scroll", updateMobileKeyboardInset);
 window.addEventListener("resize", updateMobileKeyboardInset);
+window.visualViewport?.addEventListener("resize", rememberMobileEditorViewport);
+window.addEventListener("resize", rememberMobileEditorViewport);
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
@@ -1442,6 +1514,7 @@ photoUpload.addEventListener("change", async () => {
 });
 
 syncMobileEditorWidth();
+rememberMobileEditorViewport();
 showScreen(screenNameFromHash(), { focus: false });
 window.addEventListener("resize", syncMobileEditorWidth);
 window.addEventListener("resize", syncBookSpine);

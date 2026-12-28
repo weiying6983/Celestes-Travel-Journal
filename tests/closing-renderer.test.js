@@ -160,5 +160,14 @@ for (const [name, bounds, size, center] of [
     assert(Math.abs(transformedCenter[1]-center[1])<1e-8);
     assert(Math.abs(bounds.width/2*scaleX-size.width)<1e-8);
     assert(Math.abs(bounds.height*scaleY-size.height)<1e-8);
+    // The flattened cover uses the slot centre and dimensions. Its four
+    // corners must coincide with the final projected leaf, including rotation.
+    for (const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) {
+      const leafX=u*bounds.width/2*scaleX, leafY=v*bounds.height*scaleY;
+      const leaf=[bounds.left+dx+leafX*c-leafY*s, bounds.top+dy+leafX*s+leafY*c];
+      const x=(u-.5)*size.width, y=(v-.5)*size.height;
+      const flat=[center[0]+x*c-y*s, center[1]+x*s+y*c];
+      assert(Math.hypot(leaf[0]-flat[0],leaf[1]-flat[1])<1e-8);
+    }
   });
 }
