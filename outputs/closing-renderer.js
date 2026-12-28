@@ -1,10 +1,10 @@
 // Rasterize each page before the turn. No independently composited photo,
 // stamp or text nodes participate in the 3D scene.
 (function (root, factory) {
-  const renderer = factory();
+  const renderer = factory(typeof module === "object" && module.exports ? require("./photo-geometry") : root.PhotoGeometry);
   if (typeof module === "object" && module.exports) module.exports = renderer;
   else root.ClosingPageRenderer = renderer;
-})(globalThis, function () {
+})(globalThis, function (photoGeometry) {
   function withPage(context, width, height, draw) {
     context.save();
     context.beginPath();
@@ -32,9 +32,12 @@
       for (const photo of [...photos].sort((a, b) => a.order - b.order)) {
         const image = photo.reviewElement.querySelector("img");
         const w = width * photo.width / 100;
-        const h = w / photo.aspect;
         const border = mobile ? 2 : 1;
         const padding = mobile ? 8 : 4;
+        const frame = mobile
+          ? photoGeometry.frameSize(w, image.naturalWidth / image.naturalHeight, padding, border, 18)
+          : null;
+        const h = frame ? frame.height : w / photo.aspect;
         rotated(context, width * photo.x / 100, height * photo.y / 100, photo.rotation, () => {
           context.save();
           context.shadowColor = "rgba(37, 30, 23, .2)";
@@ -47,10 +50,15 @@
           context.strokeStyle = "rgba(23, 22, 21, .86)";
           context.lineWidth = border;
           context.strokeRect((-w + border) / 2, (-h + border) / 2, w - border, h - border);
-          const availableWidth = Math.max(1, w - 2 * (padding + border));
-          const availableHeight = Math.max(1, h - 2 * (padding + border));
-          const fit = contain(image.naturalWidth, image.naturalHeight, availableWidth, availableHeight);
-          context.drawImage(image, -fit.width / 2, -fit.height / 2, fit.width, fit.height);
+          if (frame) {
+            context.drawImage(image, -w / 2 + frame.imageLeft, -h / 2 + frame.imageTop,
+              frame.imageWidth, frame.imageHeight);
+          } else {
+            const availableWidth = Math.max(1, w - 2 * (padding + border));
+            const availableHeight = Math.max(1, h - 2 * (padding + border));
+            const fit = contain(image.naturalWidth, image.naturalHeight, availableWidth, availableHeight);
+            context.drawImage(image, -fit.width / 2, -fit.height / 2, fit.width, fit.height);
+          }
         });
       }
     });

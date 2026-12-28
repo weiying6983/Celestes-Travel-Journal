@@ -21,18 +21,25 @@ function makeKeyboardLayout() {
     },
   };
   const root = { classList: { toggle() {} } };
+  let viewportMinHeight = 844;
+  const screen = { getBoundingClientRect: () => ({ top: 0 }) };
+  const content = { getBoundingClientRect: () => ({ top: 42 }) };
   const context = vm.createContext({
     window: {
       innerWidth: 390, innerHeight: 844, visualViewport: { height: 844, offsetTop: 0 },
-      getComputedStyle: () => ({ minHeight: "844px" }),
+      getComputedStyle: () => ({ minHeight: `${viewportMinHeight}px` }),
     },
-    document: { querySelector: () => guestbook, documentElement: root, body: root },
+    document: {
+      querySelector: (selector) => selector === "#screen-notes" ? screen
+        : selector === "#screen-notes .notes-content" ? content : guestbook,
+      documentElement: root, body: root,
+    },
     noteMessage: { closest: () => ({ getBoundingClientRect: () => ({ top: 250 }) }) },
     isMobileViewport: () => true,
     mobileStampToolboxOpen: false,
   });
   vm.runInContext(source.slice(start, end), context);
-  return { context, properties };
+  return { context, properties, classes, setViewportMinHeight: (height) => { viewportMinHeight = height; } };
 }
 
 test("keyboard resize and dismissal keep the editor stage locked until the viewport recovers", () => {
@@ -53,4 +60,35 @@ test("keyboard resize and dismissal keep the editor stage locked until the viewp
   context.updateMobileKeyboardInset();
   assert.equal(properties.has("--mobile-editor-locked-viewport-height"), false);
   assert.equal(properties.has("--mobile-note-visible-height"), false);
+});
+
+test("repeated iOS and Android keyboard cycles retain the original stepper anchor", () => {
+  const { context, properties, classes, setViewportMinHeight } = makeKeyboardLayout();
+  context.rememberMobileEditorViewport();
+  for (const resizeLayout of [false, true, false, true]) {
+    context.lockMobileEditorViewport();
+    context.setMobileNoteKeyboardOpen(true);
+    context.window.visualViewport.height = 490;
+    context.window.visualViewport.offsetTop = resizeLayout ? 0 : 30;
+    if (resizeLayout) {
+      context.window.innerHeight = 490;
+      setViewportMinHeight(490);
+    }
+    context.updateMobileKeyboardInset();
+    context.rememberMobileEditorViewport();
+    assert.equal(properties.get("--mobile-editor-locked-viewport-height"), "844px");
+    assert.equal(properties.get("--mobile-notes-content-top"), "42px");
+    assert.equal(classes.has("has-locked-mobile-editor"), true);
+    context.setMobileNoteKeyboardOpen(false);
+    context.window.visualViewport.height = 700;
+    context.updateMobileKeyboardInset();
+    assert.equal(classes.has("has-locked-mobile-editor"), true);
+    context.window.innerHeight = 844;
+    setViewportMinHeight(844);
+    context.window.visualViewport.height = 844;
+    context.window.visualViewport.offsetTop = 0;
+    context.updateMobileKeyboardInset();
+    assert.equal(classes.has("has-locked-mobile-editor"), false);
+    assert.equal(properties.has("--mobile-notes-content-top"), false);
+  }
 });

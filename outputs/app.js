@@ -897,13 +897,33 @@ function rememberMobileEditorViewport() {
   }
 }
 
+function lockMobileEditorViewport() {
+  if (!isMobileViewport()) return;
+  const guestbook = document.querySelector(".guestbook");
+  if (guestbook.style.getPropertyValue("--mobile-editor-locked-viewport-height")) return;
+  if (!mobileEditorViewport) rememberMobileEditorViewport();
+  if (!mobileEditorViewport) return;
+  const screen = document.querySelector("#screen-notes");
+  const content = document.querySelector("#screen-notes .notes-content");
+  if (screen && content) {
+    const top = content.getBoundingClientRect().top - screen.getBoundingClientRect().top;
+    guestbook.style.setProperty("--mobile-notes-content-top", `${top}px`);
+  }
+  guestbook.style.setProperty("--mobile-editor-locked-viewport-height", `${mobileEditorViewport.height}px`);
+  guestbook.classList.toggle("has-locked-mobile-editor", true);
+}
+
+function unlockMobileEditorViewport(guestbook) {
+  guestbook.style.removeProperty("--mobile-editor-locked-viewport-height");
+  guestbook.style.removeProperty("--mobile-notes-content-top");
+  guestbook.classList.toggle("has-locked-mobile-editor", false);
+}
+
 function setMobileNoteKeyboardOpen(open) {
   if (!isMobileViewport()) return;
   if (open && mobileStampToolboxOpen) setMobileStampToolboxOpen(false);
   const guestbook = document.querySelector(".guestbook");
-  if (open && mobileEditorViewport) {
-    guestbook.style.setProperty("--mobile-editor-locked-viewport-height", `${mobileEditorViewport.height}px`);
-  }
+  if (open) lockMobileEditorViewport();
   document.documentElement.classList.toggle("is-mobile-note-keyboard-open", open);
   document.body.classList.toggle("is-mobile-note-keyboard-open", open);
   guestbook.classList.toggle("is-mobile-note-keyboard-open", open);
@@ -913,7 +933,7 @@ function setMobileNoteKeyboardOpen(open) {
 function updateMobileKeyboardInset() {
   const guestbook = document.querySelector(".guestbook");
   if (!isMobileViewport()) {
-    guestbook.style.removeProperty("--mobile-editor-locked-viewport-height");
+    unlockMobileEditorViewport(guestbook);
     guestbook.style.removeProperty("--mobile-note-visible-height");
     return;
   }
@@ -925,7 +945,7 @@ function updateMobileKeyboardInset() {
   if (!keyboardOpen && mobileEditorViewport &&
       (visibleHeight >= mobileEditorViewport.visibleHeight - 2 ||
        Math.abs(window.innerWidth - mobileEditorViewport.width) > 40)) {
-    guestbook.style.removeProperty("--mobile-editor-locked-viewport-height");
+    unlockMobileEditorViewport(guestbook);
   }
   if (keyboardOpen) {
     const field = noteMessage.closest(".notes-message-field");
@@ -1241,6 +1261,18 @@ document.querySelectorAll(".stamp-choice").forEach((stamp) => {
   });
 });
 
+// Capture the layout before a touch can open the software keyboard.
+noteMessage.addEventListener("pointerdown", lockMobileEditorViewport);
+noteMessage.addEventListener("pointercancel", () => {
+  if (!isMobileViewport() || document.activeElement === noteMessage) return;
+  updateMobileKeyboardInset();
+});
+noteMessage.addEventListener("pointerup", () => {
+  if (!isMobileViewport()) return;
+  requestAnimationFrame(() => {
+    if (document.activeElement !== noteMessage) updateMobileKeyboardInset();
+  });
+});
 noteMessage.addEventListener("focus", () => {
   if (!isMobileViewport()) return;
   if (mobileStampToolboxOpen) setMobileStampToolboxOpen(false);
@@ -1291,6 +1323,16 @@ function setPhotoStyle(photo, element) {
   element.style.aspectRatio = photo.aspect;
   element.style.transform = `translate(-50%, -50%) rotate(${photo.rotation}deg)`;
   element.style.zIndex = String(photo.order);
+  element.style.setProperty("--photo-order", String(photo.order));
+  element.style.setProperty("--photo-image-aspect", String(photo.imageAspect || photo.aspect));
+}
+
+function mobilePhotoSpace() {
+  const point = (name) => {
+    const rect = photoLayer.querySelector(`.photo-coordinate-${name}`).getBoundingClientRect();
+    return { x: rect.left, y: rect.top };
+  };
+  return PhotoGeometry.pageSpace(point("origin"), point("right"), point("bottom"));
 }
 
 function selectPhoto(id) {
@@ -1334,13 +1376,26 @@ function createPhoto(file, src, aspect) {
     id,
     src,
     name: file.name,
-    aspect: clamp(aspect, .52, 1.8),
+    aspect: isMobileViewport() ? aspect : clamp(aspect, .52, 1.8),
+    imageAspect: aspect,
     x,
     y,
     width: 43 - (index % 3) * 3,
     rotation: rotations[index % rotations.length],
     order: ++photoOrder,
   };
+  if (isMobileViewport()) {
+    const space = mobilePhotoSpace();
+    if (space && photoLayer.clientWidth) {
+      const scale = space.width / photoLayer.clientWidth;
+      const extraHeight = (15 - 10 / photo.imageAspect) * scale;
+      const fit = PhotoGeometry.maxResizeWidth(
+        0, 0, extraHeight, photo.imageAspect, photo.rotation,
+        space.width * x / 100, space.height * y / 100, space.width, space.height
+      );
+      photo.width = Math.min(photo.width, Math.max(1, fit));
+    }
+  }
   const element = document.createElement("div");
   element.className = "placed-photo";
   element.dataset.photoId = id;
@@ -1372,14 +1427,33 @@ function createPhoto(file, src, aspect) {
   element.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (event.target.closest(".photo-delete-handle")) return;
+    if (dragState && isMobileViewport()) return;
     event.preventDefault();
     selectPhoto(id);
+    const mode = event.target.closest(".photo-resize-handle") ? "resize" : event.target.closest(".photo-rotate-handle") ? "rotate" : "move";
+    if (isMobileViewport()) {
+      const space = mobilePhotoSpace();
+      if (!space || !photoLayer.clientWidth || !photoLayer.clientHeight) return;
+      const start = space.point(event.clientX, event.clientY);
+      const centerX = space.width * photo.x / 100;
+      const centerY = space.height * photo.y / 100;
+      dragState = {
+        id, pointerId: event.pointerId, mobile: true, mode, start,
+        x: photo.x, y: photo.y, width: photo.width, rotation: photo.rotation,
+        centerX, centerY,
+        frameWidth: element.offsetWidth / photoLayer.clientWidth * space.width,
+        frameHeight: element.offsetHeight / photoLayer.clientHeight * space.height,
+        startAngle: Math.atan2(start.y - centerY, start.x - centerX),
+      };
+      element.setPointerCapture(event.pointerId);
+      return;
+    }
     const bounds = photoCanvas.getBoundingClientRect();
     const centerX = bounds.left + (photo.x / 100) * bounds.width;
     const centerY = bounds.top + (photo.y / 100) * bounds.height;
     dragState = {
       id,
-      mode: event.target.closest(".photo-resize-handle") ? "resize" : event.target.closest(".photo-rotate-handle") ? "rotate" : "move",
+      mode,
       startX: event.clientX,
       startY: event.clientY,
       x: photo.x,
@@ -1396,6 +1470,36 @@ function createPhoto(file, src, aspect) {
 
   element.addEventListener("pointermove", (event) => {
     if (!dragState || dragState.id !== id) return;
+    if (dragState.mobile) {
+      if (event.pointerId !== dragState.pointerId) return;
+      const space = mobilePhotoSpace();
+      if (!space) return;
+      const point = space.point(event.clientX, event.clientY);
+      const dx = point.x - dragState.start.x;
+      const dy = point.y - dragState.start.y;
+      if (dragState.mode === "resize") {
+        const maxWidth = PhotoGeometry.maxResizeWidth(
+          dragState.width, dragState.frameWidth, dragState.frameHeight, photo.imageAspect || photo.aspect,
+          dragState.rotation, dragState.centerX, dragState.centerY, space.width, space.height
+        );
+        photo.width = clamp(PhotoGeometry.resizedWidth(
+          dragState.width, dragState.frameWidth, dragState.frameHeight, dx, dy, dragState.rotation
+        ), Math.min(18, dragState.width), Math.min(photoMaxWidth(photo), maxWidth));
+      } else if (dragState.mode === "rotate") {
+        const angle = Math.atan2(point.y - dragState.centerY, point.x - dragState.centerX);
+        let delta = angle - dragState.startAngle;
+        if (delta > Math.PI) delta -= Math.PI * 2;
+        if (delta < -Math.PI) delta += Math.PI * 2;
+        photo.rotation = dragState.rotation + delta * 180 / Math.PI;
+      } else {
+        const extent = PhotoGeometry.extent(dragState.frameWidth, dragState.frameHeight, dragState.rotation);
+        photo.x = PhotoGeometry.constrainCenter(dragState.centerX + dx, extent.x, space.width, dragState.centerX) / space.width * 100;
+        photo.y = PhotoGeometry.constrainCenter(dragState.centerY + dy, extent.y, space.height, dragState.centerY) / space.height * 100;
+      }
+      setPhotoStyle(photo, element);
+      setPhotoStyle(photo, photo.reviewElement);
+      return;
+    }
     const dx = event.clientX - dragState.startX;
     const dy = event.clientY - dragState.startY;
     if (dragState.mode === "resize") {
@@ -1414,7 +1518,9 @@ function createPhoto(file, src, aspect) {
     setPhotoStyle(photo, photo.reviewElement);
   });
 
-  const stopDragging = () => { if (dragState?.id === id) dragState = null; };
+  const stopDragging = (event) => {
+    if (dragState?.id === id && (!dragState.mobile || dragState.pointerId === event.pointerId)) dragState = null;
+  };
   element.addEventListener("pointerup", stopDragging);
   element.addEventListener("pointercancel", stopDragging);
   element.addEventListener("lostpointercapture", stopDragging);

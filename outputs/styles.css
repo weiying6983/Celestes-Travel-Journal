@@ -565,6 +565,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .photo-canvas { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .photo-layer { position: absolute; inset: 0; }
+.photo-coordinate { display: none; }
 
 .photo-add-button {
   position: absolute;
@@ -1749,8 +1750,24 @@ button { -webkit-tap-highlight-color: transparent; }
   .mobile-notes-page-content .note-stamp-resize { right: -10px; bottom: -10px; width: 23px; height: 23px; }
   .mobile-notes-page-content .note-stamp-delete { top: -11px; left: -11px; width: 23px; height: 23px; }
   .guestbook.is-mobile-note-keyboard-open .mobile-stamp-open,
-  .guestbook.is-mobile-note-keyboard-open .mobile-stamp-placement,
-  .guestbook.is-mobile-note-keyboard-open #screen-notes .step-actions { display: none; }
+  .guestbook.is-mobile-note-keyboard-open .mobile-stamp-placement { display: none; }
+  /* Keep the navigation row's space while typing. Removing it recentres
+     notes-content and moves the stepper over the book. */
+  .guestbook.is-mobile-note-keyboard-open #screen-notes .step-actions {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .guestbook.has-locked-mobile-editor {
+    min-height: var(--mobile-editor-locked-viewport-height);
+    height: var(--mobile-editor-locked-viewport-height);
+  }
+  .guestbook.has-locked-mobile-editor.is-mobile-book-mode #screen-notes .notes-content {
+    position: absolute;
+    top: var(--mobile-notes-content-top);
+    left: 0;
+    right: 0;
+    margin-block: 0;
+  }
   .guestbook.is-mobile-note-keyboard-open .note-stamp-layer { pointer-events: none; }
   .guestbook.is-mobile-note-keyboard-open .mobile-notes-page-content .notes-message-field {
     max-height: var(--mobile-note-visible-height, 100%);
@@ -2669,4 +2686,29 @@ button { -webkit-tap-highlight-color: transparent; }
 .photo-book, .notes-book, .welcome-spread {
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
+}
+
+@media (max-width: 719px) {
+  .photo-coordinate {
+    position: absolute;
+    display: block;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .photo-coordinate-origin { left: 0; top: 0; }
+  .photo-coordinate-right { left: 100%; top: 0; }
+  .photo-coordinate-bottom { left: 0; top: 100%; }
+  #photo-layer { z-index: 1; }
+
+  /* Size the paper from the image's intrinsic ratio. The frame itself has
+     extra space below the image, and scales with the page during the turn. */
+  .placed-photo {
+    aspect-ratio: auto !important;
+    padding: 4px 4px 9px;
+  }
+  .placed-photo img { height: auto; aspect-ratio: var(--photo-image-aspect, auto); }
+  .review-photo-canvas .placed-photo { padding: 8px 8px 18px; }
+  #photo-layer .placed-photo.is-selected { z-index: var(--photo-order, 1) !important; }
 }
