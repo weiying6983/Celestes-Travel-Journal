@@ -4,7 +4,11 @@
   const errorMessage = document.querySelector(".submission-error");
   const endpoint = document.querySelector('meta[name="guestbook-submit-endpoint"]').content;
   let saving = false;
+  let restarting = false;
   let submissionId = null;
+  let closedBookOverlay = null;
+  let stopClosedBookAlignment = null;
+  const restartButton = success.querySelector(".success-restart");
   const coverImage = success.querySelector(".closed-polaroid-image");
   const coverVideo = coverImage.querySelector("video");
   const coverPoster = coverImage.querySelector("img");
@@ -262,10 +266,17 @@
     const update = () => {
       alignStaticClosedBook(overlay, slot);
     };
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(slot);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(slot);
     window.addEventListener("resize", update);
     window.visualViewport?.addEventListener("resize", update);
     success.addEventListener("scroll", update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      success.removeEventListener("scroll", update);
+    };
   }
 
   async function closeBook() {
@@ -329,7 +340,8 @@
       guestbook.inert = false;
       const message = success.querySelector(".success-message");
       message.style.opacity = "0";
-      keepClosedBookAligned(overlay, slot);
+      closedBookOverlay = overlay;
+      stopClosedBookAlignment = keepClosedBookAligned(overlay, slot);
       playClosedCover();
     } finally {
       // Restore the editor only after it is hidden by showScreen.
@@ -350,6 +362,7 @@
   async function submit() {
     if (saving || submissionConfirmed) return;
     saving = true;
+    restartButton.disabled = true;
     guestbook.inert = true;
     errorMessage.hidden = true;
     const buttons = [document.getElementById("finish-button"), document.querySelector("#screen-notes [data-finish]")].filter(Boolean);
@@ -374,6 +387,7 @@
       errorMessage.textContent = "Your entry couldn’t be saved. Your work is still here. Please try Finish again.";
       errorMessage.hidden = false;
       saving = false;
+      restartButton.disabled = false;
       guestbook.inert = false;
       buttons.forEach((button) => {
         button.disabled = false;
@@ -399,10 +413,67 @@
       showScreen("success");
       playClosedCover();
       window.history.replaceState({ screen: "success" }, "", "#success");
-    } finally { saving = false; }
+    } finally {
+      saving = false;
+      restartButton.disabled = false;
+    }
+  }
+
+  async function leaveAnotherMemory() {
+    if (saving || restarting || !submissionConfirmed) return;
+    restarting = true;
+    restartButton.disabled = true;
+    guestbook.inert = true;
+    success.inert = true;
+    try {
+      // The saved entry remains untouched. A new ID is allocated on the
+      // next submission; retries within that entry still reuse its ID.
+      submissionId = null;
+      submissionConfirmed = false;
+      const finishButton = document.getElementById("finish-button");
+      finishButton.disabled = false;
+      finishButton.removeAttribute("aria-busy");
+      finishButton.querySelector("span").textContent = "finish";
+      try { sessionStorage.removeItem("celeste-submitted"); } catch {}
+      resetGuestbookDraft();
+      showScreen("welcome", { focus: false });
+      // Keep the submitted scene visible above the intro until it fades.
+      success.hidden = false;
+      success.inert = true;
+      window.history.replaceState({ screen: "welcome" }, "", "#welcome");
+      const fades = await Promise.all([
+        animate(success, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease" }),
+        ...(closedBookOverlay ? [
+          animate(closedBookOverlay, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "ease" }),
+        ] : []),
+      ]);
+      success.hidden = true;
+      stopClosedBookAlignment?.();
+      stopClosedBookAlignment = null;
+      if (closedBookOverlay) {
+        const cover = closedBookOverlay.querySelector(".closed-book");
+        if (cover) success.querySelector(".success-book-slot").append(cover);
+        closedBookOverlay.remove();
+        closedBookOverlay = null;
+      }
+      fades.forEach((fade) => fade?.cancel());
+      coverVideo.pause();
+      try { coverVideo.currentTime = 0; } catch {}
+      coverImage.classList.remove("is-starting", "is-playing");
+    } finally {
+      success.hidden = true;
+      success.inert = true;
+      guestbook.inert = false;
+      const heading = document.getElementById("welcome-title");
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      restartButton.disabled = false;
+      restarting = false;
+    }
   }
 
   document.getElementById("finish-button").addEventListener("click", () => void submit());
+  restartButton.addEventListener("click", () => void leaveAnotherMemory());
   window.addEventListener("popstate", (event) => {
     if (!saving) return;
     event.stopImmediatePropagation();

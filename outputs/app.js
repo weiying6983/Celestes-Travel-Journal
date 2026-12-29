@@ -1331,6 +1331,7 @@ let selectedPhotoId = null;
 let photoSequence = 0;
 let photoOrder = 0;
 let dragState = null;
+let photoUploadGeneration = 0;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const photoMaxWidth = (photo) => photo.aspect > 1 ? 82 : 68;
@@ -1609,6 +1610,7 @@ document.getElementById("screen-photos").addEventListener("click", (event) => {
 
 photoAddButton.addEventListener("click", () => photoUpload.click());
 photoUpload.addEventListener("change", async () => {
+  const generation = photoUploadGeneration;
   const files = Array.from(photoUpload.files || []).filter((file) => file.type.startsWith("image/"));
   photoUpload.value = "";
   if (!files.length) return;
@@ -1616,14 +1618,59 @@ photoUpload.addEventListener("change", async () => {
   for (const file of files) {
     try {
       const image = await readPhoto(file);
+      if (generation !== photoUploadGeneration) return;
       createPhoto(file, image.src, image.aspect);
       added += 1;
     } catch (error) {
+      if (generation !== photoUploadGeneration) return;
       photoStatus.textContent = error.message;
     }
   }
   if (added) photoStatus.textContent = `${added} photo${added === 1 ? "" : "s"} added. Drag to arrange them.`;
 });
+
+// Clear only the editor's working copy. Saved entries live in the server
+// store or IndexedDB and are deliberately untouched here.
+function resetGuestbookDraft() {
+  photoUploadGeneration += 1;
+  dragState = null;
+  selectedPhotoId = null;
+  photos.forEach((photo) => photo.reviewElement?.remove());
+  photoElements.forEach((element) => element.remove());
+  photos.length = 0;
+  photoElements.clear();
+  photoSequence = 0;
+  photoOrder = 0;
+  photoUpload.value = "";
+  photoCanvas.classList.remove("has-photos");
+  reviewPhotoCanvas.parentElement.classList.remove("has-photos");
+  photoStatus.textContent = "";
+
+  activePlacedNoteStamp = null;
+  placedNoteStamps.forEach((stamp) => {
+    stamp.element.remove();
+    stamp.reviewElement?.remove();
+  });
+  placedNoteStamps.length = 0;
+  placedNoteStampSequence = 0;
+  clearNoteStampSelection({ deselectPlaced: true });
+  noteMessage.value = "";
+  reviewNoteBody.value = "";
+  const blackInk = document.querySelector('.crayon-swatch[aria-label="Black ink"]');
+  document.querySelectorAll(".crayon-swatch").forEach((swatch) => {
+    swatch.classList.toggle("selected", swatch === blackInk);
+    swatch.setAttribute("aria-pressed", String(swatch === blackInk));
+  });
+  if (blackInk) updateNoteInk(blackInk);
+  setMobileStampToolboxOpen(false);
+  setMobileNoteKeyboardOpen(false);
+  document.querySelector(".mobile-review-content").replaceChildren();
+  document.querySelector(".desktop-review-photos").replaceChildren();
+  document.querySelector(".desktop-review-notes").replaceChildren();
+  document.getElementById("desktop-review-summary").textContent = "";
+  desktopReviewPrepared = false;
+  mobileReviewPrepared = false;
+}
 
 rememberMobileEditorViewport();
 showScreen(screenNameFromHash(), { focus: false });
