@@ -28,7 +28,10 @@ test("starting another memory preserves the saved entry and uses a new ID", asyn
       getElementById: () => ({ ...button, focus() {} }),
       querySelector: () => null,
     },
-    fetch: async (_url, options) => {
+    fetch: async (url, options) => {
+      if (url === "photo") return { ok: true, blob: async () => ({ type: "image/png", size: 100 }) };
+      if (url === "/api/uploads") return { ok: true, json: async () => ({ uploads: JSON.parse(options.body).photos.map(() => "signed"), receipt: "ticket" }) };
+      if (url === "signed") return { ok: true };
       const entry = JSON.parse(options.body);
       saved.set(entry.id, entry);
       return { ok: true, json: async () => ({ saved: true, id: entry.id }) };

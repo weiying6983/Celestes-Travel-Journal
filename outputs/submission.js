@@ -2,7 +2,8 @@
   const guestbook = document.querySelector(".guestbook");
   const success = document.getElementById("screen-success");
   const errorMessage = document.querySelector(".submission-error");
-  const endpoint = document.querySelector('meta[name="guestbook-submit-endpoint"]').content;
+  const endpoint = location.protocol === "file:" ? "" :
+    document.querySelector('meta[name="guestbook-submit-endpoint"]').content;
   let saving = false;
   let restarting = false;
   let submissionId = null;
@@ -80,20 +81,45 @@
       await saveOnDevice(entry);
       return;
     }
+    // Upload directly to private Storage so large photos do not pass through
+    // the hosting function's request-size limit. Only the server can sign.
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 45000);
-    let response;
-    try {
-      response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(entry),
-        signal: controller.signal,
+    const timeout = window.setTimeout(() => controller.abort(), 180000);
+    const post = async (url, data) => {
+      const response = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data), signal: controller.signal,
       });
+      if (!response.ok) throw new Error("Submission failed.");
+      return response.json();
+    };
+    try {
+      const files = await Promise.all(entry.photos.map(async photo => {
+        const response = await fetch(photo.src, { signal: controller.signal });
+        if (!response.ok) throw new Error("Photo could not be read.");
+        return response.blob();
+      }));
+      const prepared = await post("/api/uploads", {
+        id: entry.id, photos: files.map(file => ({ mime: file.type, size: file.size })),
+      });
+      if (prepared.saved && prepared.id === entry.id) return;
+      if (!prepared.receipt || prepared.uploads?.length !== files.length) throw new Error("Upload setup failed.");
+      // Limit simultaneous uploads on mobile connections.
+      for (let i = 0; i < files.length; i += 4) {
+        await Promise.all(files.slice(i, i + 4).map(async (file, offset) => {
+          const response = await fetch(prepared.uploads[i + offset], {
+            method: "PUT", headers: { "Content-Type": file.type }, body: file, signal: controller.signal,
+          });
+          if (!response.ok) throw new Error("Photo upload failed.");
+        }));
+      }
+      const result = await post(endpoint, {
+        id: entry.id, receipt: prepared.receipt, note: entry.note, stamps: entry.stamps,
+        photos: entry.photos.map(({ name, aspect, x, y, width, rotation, order }) =>
+          ({ name, aspect, x, y, width, rotation, order })),
+      });
+      if (!result.saved || result.id !== entry.id) throw new Error("Save was not confirmed.");
     } finally { window.clearTimeout(timeout); }
-    if (!response.ok) throw new Error("Submission failed.");
-    const result = await response.json();
-    if (!result.saved || result.id !== entry.id) throw new Error("Save was not confirmed.");
   }
 
   function cleanClone(element) {

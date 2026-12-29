@@ -45,17 +45,44 @@ Use Supabase Postgres for guestbooks and contributions, private Supabase Storage
 5. Supabase storage, database, admin access, and spam protection.
 6. Cross-device verification after the editing and storage behavior is in place.
 
-## Guestbook submissions
+## Supabase guestbook submissions
 
-Run `node server.js` (Node.js 18 or newer), then open
-`http://127.0.0.1:3000`. Finish saves the entry to a private JSON file in
-`guestbook-data/`. This folder is excluded from Git and is never served by
-the web server. Set `GUESTBOOK_DATA_DIR`, `PORT`, and `HOST` to override the
-storage location and listening address.
+The existing journal uses HTML, CSS and JavaScript. The Node server and Vercel
+functions save entries to Supabase without changing the editor or animations.
+Photos go into the private `guestbook-photos` Storage bucket. Notes, stamp
+placements and photo positions are stored in `guestbook_entries`. Guests
+cannot read entries or the private photos through the app.
 
-Opening `outputs/index.html` directly, or using a static-only host, saves
-entries in the current browser's IndexedDB instead. The thank-you screen
-labels these entries as saved on the device. They are not sent to Celeste.
-Use the Node server for shared submissions. For public deployment, use HTTPS,
-persistent private storage, authentication for any future entry viewer, and
-appropriate rate limiting and spam protection.
+### Set up Supabase
+
+1. Open your Supabase project, then **SQL Editor → New query**.
+2. Paste and run the SQL files in `supabase/migrations/` in numerical order.
+   They create the entries table and private bucket, and restrict client access
+   even when other Storage policies are present.
+3. For local development, copy `.env.example` to `.env.local` and fill in
+   `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the project’s API settings.
+   Keep the secret key on the server. Never commit it or put it in browser code.
+4. Run `npm start` with Node 20.12 or newer and open
+   `http://127.0.0.1:3000`. No package installation is needed.
+
+### Deploy on Vercel
+
+Select **Other** as the framework preset. The included `vercel.json` sets
+`outputs` as the static output directory, and `api/` supplies the server
+functions. In **Project Settings → Environment Variables**, add
+`SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the environments you deploy to,
+then redeploy. The publishable key is not needed by this integration.
+
+Finish uploads photos directly to private Storage using short-lived signed
+upload URLs. The server verifies uploads before saving the entry. Retries
+reuse the entry ID and do not overwrite an existing submission. Each new
+memory gets a new ID. View saved metadata in **Table Editor → guestbook_entries**
+and photos in **Storage → guestbook-photos**. There is no admin viewer yet.
+
+Opening `outputs/index.html` directly still saves only to the browser’s
+IndexedDB. Use the local server or Vercel to save to Supabase. If setup or
+upload fails, the editor retains the draft and allows another attempt.
+
+For a public launch, configure rate limiting and spam protection at the
+hosting layer. Failed or abandoned uploads can leave unreferenced private
+objects; periodically review them before removing them from Storage.
