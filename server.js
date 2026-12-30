@@ -9,6 +9,7 @@ if (existsSync(path.join(__dirname, ".env.local"))) {
 }
 const uploads = require("./api/uploads");
 const entries = require("./api/entries");
+const journal = require("./api/journal");
 const publicDir = path.join(__dirname, "outputs");
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -21,8 +22,9 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/uploads") return await uploads(req, res);
     if (url.pathname === "/api/entries") return await entries(req, res);
+    if (url.pathname === "/api/journal") return await journal(req, res);
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
-    const file = path.resolve(publicDir, "." + decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname));
+    const file = path.resolve(publicDir, "." + decodeURIComponent(url.pathname === "/" ? "/index.html" : /^\/journal\/?$/.test(url.pathname) ? "/journal.html" : url.pathname));
     const type = types[path.extname(file).toLowerCase()];
     if (!file.startsWith(publicDir + path.sep) || !type) { res.writeHead(404); return res.end(); }
     const stat = await fs.stat(file);

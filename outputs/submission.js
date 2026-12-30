@@ -404,8 +404,8 @@
       note: noteMessage.value,
       photos: photos.map(({ src, name, aspect, x, y, width, rotation, order }) =>
         ({ src, name, aspect, x, y, width, rotation, order })),
-      stamps: placedNoteStamps.map(({ name, color, x, y, width, rotation }) =>
-        ({ name, color, x, y, width, rotation })),
+      stamps: placedNoteStamps.map(({ name, color, x, y, width, rotation, pageWidth }) =>
+        ({ name, color, x, y, width, rotation, pageWidth })),
     };
     try {
       await saveEntry(entry);

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Private journal · Celeste’s Travel Journal</title>
+  <link rel="stylesheet" href="/assets/fonts/licensed-fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/journal.css">
+  <script src="/journal.js" defer></script>
+</head>
+<body class="journal-body">
+  <main class="journal-shell">
+    <section class="journal-login" id="journal-login">
+      <h1>Private journal</h1>
+      <p>Sign in to open your travel journal.</p>
+      <form id="journal-login-form">
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="sketch-button" type="submit"><span>sign in</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z"/></svg></button>
+      </form>
+    </section>
+    <section class="journal-view" id="journal-view" hidden aria-label="Private memory book">
+      <div class="journal-sizing">
+        <article class="scrapbook-spread journal-spread" aria-label="Journal spread">
+          <svg class="book-cover-sketch" viewBox="0 0 1000 730" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M 10 10 C 182 6, 344 12, 503 8 S 818 11, 990 7 Q 998 7, 997 17 C 994 172, 1001 335, 996 496 S 1000 657, 992 716 Q 992 724, 982 723 C 817 720, 651 729, 496 723 S 175 730, 12 721 Q 4 720, 5 710 C 9 550, 2 381, 7 211 S 3 58, 8 16 Q 8 10, 10 10 Z"/></svg>
+          <span class="book-page-edges" aria-hidden="true"></span>
+          <div class="book-grid-layer" aria-hidden="true"></div>
+          <div class="journal-surface journal-left" id="journal-left" aria-label="Photos"></div>
+          <div class="journal-surface journal-right" id="journal-right" aria-label="Note and stamps"></div>
+          <div class="journal-turn-stage" aria-hidden="true"></div>
+          <span class="book-gutter" aria-hidden="true"><svg class="book-spine-sketch" viewBox="0 0 20 1000" preserveAspectRatio="none" focusable="false"><path d="M 10 0 C 8 180, 12 350, 9 510 S 12 820, 10 1000"/></svg></span>
+        </article>
+      </div>
+      <div class="journal-controls">
+        <nav class="journal-nav" aria-label="Journal pages">
+          <button class="sketch-button" id="journal-back" type="button"><span>back</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z"/></svg></button>
+          <button class="sketch-button" id="journal-next" type="button"><span>next</span><svg class="button-sketch-outline" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M 3 5 C 30 3, 76 6, 117 3 C 119 20, 116 42, 118 56 C 88 59, 42 55, 3 58 C 2 40, 5 22, 3 5 Z"/></svg></button>
+        </nav>
+        <span class="journal-counter" id="journal-counter" aria-live="polite"></span>
+        <button class="journal-text-button" id="journal-delete" type="button">delete entry</button>
+      </div>
+      <div class="journal-account"><button class="journal-text-button" id="journal-logout" type="button">log out</button></div>
+    </section>
+    <p class="journal-status" id="journal-status" role="status" aria-live="polite"></p>
+    <button class="journal-text-button" id="journal-retry" type="button" hidden>try again</button>
+    <dialog class="journal-dialog" id="journal-confirm">
+      <h2>Delete this memory?</h2>
+      <p>This permanently removes the entry and its photos.</p>
+      <div><button class="journal-text-button" id="journal-cancel" type="button">cancel</button><button class="journal-text-button" id="journal-confirm-delete" type="button">delete permanently</button></div>
+    </dialog>
+  </main>
+</body>
+</html>

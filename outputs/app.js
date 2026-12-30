@@ -1089,7 +1089,7 @@ function placeNoteStampAt(x, y) {
   element.append(image, rotateHandle, resizeHandle, deleteHandle);
   noteStampLayer.append(element);
 
-  const stamp = { id, name: selectedStampName, color: selectedInkColor, x, y, width: 92, rotation: 0, element };
+  const stamp = { id, name: selectedStampName, color: selectedInkColor, x, y, width: 92, rotation: 0, pageWidth: noteWritingPage.clientWidth || 372, element };
   const reviewElement = document.createElement("img");
   reviewElement.className = "review-placed-stamp";
   reviewElement.src = stampAsset(stamp.name, stamp.color);
@@ -1186,6 +1186,7 @@ noteStampLayer.addEventListener("pointerdown", (event) => {
     } else {
       const distance = Math.hypot(moveEvent.clientX - start.centerX, moveEvent.clientY - start.centerY);
       stamp.width = clamp(start.width + (distance - start.startDistance) * 1.7, 42, Math.min(240, pageRect.width * .72));
+      stamp.pageWidth = noteWritingPage.clientWidth || stamp.pageWidth;
     }
     paintNoteStamp(stamp);
   };

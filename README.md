@@ -71,13 +71,13 @@ Select **Other** as the framework preset. The included `vercel.json` sets
 `outputs` as the static output directory, and `api/` supplies the server
 functions. In **Project Settings → Environment Variables**, add
 `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for the environments you deploy to,
-then redeploy. The publishable key is not needed by this integration.
+then redeploy. The private journal also needs the publishable key and owner ID described below.
 
 Finish uploads photos directly to private Storage using short-lived signed
 upload URLs. The server verifies uploads before saving the entry. Retries
 reuse the entry ID and do not overwrite an existing submission. Each new
 memory gets a new ID. View saved metadata in **Table Editor → guestbook_entries**
-and photos in **Storage → guestbook-photos**. There is no admin viewer yet.
+and photos in **Storage → guestbook-photos**. The owner viewer is available at `/journal` after the setup below.
 
 Opening `outputs/index.html` directly still saves only to the browser’s
 IndexedDB. Use the local server or Vercel to save to Supabase. If setup or
@@ -86,3 +86,33 @@ upload fails, the editor retains the draft and allows another attempt.
 For a public launch, configure rate limiting and spam protection at the
 hosting layer. Failed or abandoned uploads can leave unreferenced private
 objects; periodically review them before removing them from Storage.
+
+## Private journal
+
+The viewer at `/journal` uses the same scrapbook artwork and page-turn animation
+as the guestbook. Entries are read in creation order. Sign-in is checked on the
+server against the configured Supabase Auth user ID. Only that account can
+retrieve short-lived photo links or delete entries. There is no registration
+form in the journal.
+
+### Setup
+
+1. In **Supabase → SQL Editor**, run
+   `supabase/migrations/003_private_journal.sql` after migrations 001 and 002.
+   This adds the private deletion queue and its server-only functions.
+2. In **Authentication → Users**, copy the user ID of your confirmed owner
+   account. Keep public sign-ups disabled in **Authentication → Providers**.
+3. In `.env.local` and **Vercel → Project Settings → Environment Variables**,
+   set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, and
+   `JOURNAL_OWNER_USER_ID`. The last value is the owner's Auth user ID. Keep
+   the secret key server-side. Redeploy after changing Vercel variables.
+4. Open `/journal` and sign in with that account. For local development, run
+   `node server.js` and open `http://127.0.0.1:3000/journal`.
+
+Deletion is permanent. If removing a photo fails partway through, the entry
+is held out of the book and the journal offers a retry. The database record
+is removed only after Storage deletion is confirmed.
+
+Older entries stored stamp widths in pixels without the original page width.
+The viewer uses the desktop reference width for those entries. New submissions
+also record the page width so stamp sizes can be scaled proportionally.

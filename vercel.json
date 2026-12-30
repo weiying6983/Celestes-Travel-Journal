@@ -1,3 +1,11 @@
 {
-  "outputDirectory": "outputs"
+  "outputDirectory": "outputs",
+  "rewrites": [{ "source": "/journal", "destination": "/journal.html" }],
+  "headers": [
+    { "source": "/journal", "headers": [
+      { "key": "Cache-Control", "value": "private, no-store" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "no-referrer" }
+    ] }
+  ]
 }
